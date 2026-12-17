@@ -1,1005 +1,559 @@
+/* =====================================================================
+   Rainbow Roadmap - mobile-first stylesheet
+   Written against index.html (header > accordions, <main> > #viewDiv)
+   and the ArcGIS 4.27 DARK theme.
+   Base rules = phones. Larger screens are layered on with min-width queries.
+   ===================================================================== */
 
-/* General Styles */
+:root {
+  --purple:      #a293d9;   /* header */
+  --purple-600:  #925bc4;   /* buttons, links */
+  --purple-700:  #8253b0;   /* hover */
+  --accent:      #6c4aad;
+  --indigo:      #4b0082;
+  --gold:        #f0e68c;
+  --rainbow:     linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
+
+  /* Safe areas (notches, rounded corners, home bar). 0 when not applicable. */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+
+  --tap: 44px;              /* minimum touch target */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%; /* Ensure the body fills the viewport */
-  overflow: hidden; /* Prevent scrolling */
-  box-sizing: border-box; /* Include borders and padding in width/height */
+  height: 100%;
+  overflow: hidden;
 }
 
+/* Header on top, map fills everything else. dvh = the *visible* height on mobile browsers. */
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  overscroll-behavior: none;
+}
 
+:where(button) { font: inherit; touch-action: manipulation; }
+
+.hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* =====================================================================
+   Header
+   ===================================================================== */
 header {
-  background-color: #a293d9; /* Purple */
-  color: #FFFFFF; /* White text */
+  position: relative;
+  z-index: 900;                    /* above the map, below the splash/modals (999-1001) */
+  flex: 0 0 auto;
+  padding: calc(var(--safe-top) + 4px) calc(var(--safe-right) + 8px) 6px calc(var(--safe-left) + 8px);
+  background-color: var(--purple);
+  color: #fff;
   text-align: center;
-
-  padding: 0.8em 0;
-  height: auto;
 }
+
 header h1 {
-  font-size: 1.5rem; /* Adjust this size as needed */
-  line-height: 1.4;
   margin: 0 auto;
-  padding: 0 1em;
+  padding: 4px var(--tap) 4px 4px;           /* right padding keeps text clear of the info button */
+  font-family: Roboto, sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.82rem, 2.2vw + 0.35rem, 1.5rem);
+  line-height: 1.25;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));   /* rainbow text needs help on light purple */
 }
-
 
 .icon-button {
+  position: absolute;
+  top: calc(var(--safe-top) + 2px);
+  right: calc(var(--safe-right) + 4px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
   background: none;
   border: none;
-  color: white;
-  font-size: 1.5rem;
-  cursor: pointer;
-  position: absolute;
-  top: 10px;
-  right: 20px;
-  padding: 5px;
   border-radius: 50%;
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
   transition: background-color 0.3s ease;
 }
+.icon-button i { pointer-events: none; }
 
-.icon-button:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+/* =====================================================================
+   Shared button look (splash, disclaimer, copy-email)
+   ===================================================================== */
+#startButton,
+#toggleGifButton,
+#disclaimerButton,
+.copy-email-button {
+  min-height: var(--tap);
+  padding: 8px 16px;
+  background-color: var(--purple-600);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.icon-button i {
-  pointer-events: none; /* Make the icon itself non-clickable */
+/* =====================================================================
+   Menu (accordions)
+   Structure: .accordion-container > .accordion ("More") > .accordion-content
+              > nested .accordion (each with its own .accordion-content of links)
+   The top-level menu floats OVER the map so opening it never resizes the map.
+   ===================================================================== */
+.accordion-container {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
 }
 
-
-/* Adjust position for mobile screens */
-@media (max-width: 768px) {
-  .icon-button {
-    top: auto; /* Remove top positioning */
-    right: 10px; /* Keep it aligned to the right */
-    bottom: 10px; /* Position it just below the title */
-    font-size: 1.2rem; /* Slightly smaller icon for mobile */
-  }
-
-  header {
-    position: relative; /* Ensure the header adjusts dynamically */
-    padding-bottom: 40px; /* Add extra space for the button */
-    
-  }
-
+.accordion-container > .accordion {
+  flex: 0 1 350px;
+  width: 100%;
+  min-width: 0;
 }
 
+.accordion-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap);
+  margin-bottom: 4px;
+  padding: 8px 12px;
+  background-color: var(--purple-600);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.accordion-button .caret {
+  display: inline-flex;
+  margin-left: auto;                    /* push caret to the right edge */
+  transition: transform 0.3s ease;
+}
+.accordion-button.active .caret { transform: rotate(180deg); }
 
-
-/* Adjust position for mobile screens */
-@media (max-width: 480px) {
-  .icon-button {
-    top: auto; /* Remove top positioning */
-    right: 10px; /* Keep it aligned to the right */
-    bottom: 10px; /* Position it just below the title */
-    font-size: 1rem; /* Slightly smaller icon for mobile */
-  }
-
-  header {
-    position: relative; /* Ensure the header adjusts dynamically */
-    padding-bottom: 40px; /* Add extra space for the button */
-    
-  }
+/* Generic content panel (used by the nested link lists) */
+.accordion-content {
+  display: none;                        /* toggled to block by JS */
+  width: 100%;
+  margin-top: 2px;
+  margin-bottom: 6px;
+  padding: 8px;
+  background-color: #f2eefb;
+  color: #121212;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  text-align: left;
 }
 
+/* Top-level panel: floating dropdown that scrolls internally */
+.accordion-container > .accordion > .accordion-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  width: 100%;
+  max-width: 480px;
+  max-height: 70vh;
+  max-height: 70dvh;
+  margin: 0 auto;
+  padding: 10px calc(var(--safe-right) + 10px) 10px calc(var(--safe-left) + 10px);
+  background-color: #e0d8f3;
+  border-left: none;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
+/* Nested accordions: no second scroll area, full width */
+.accordion-content .accordion { width: 100%; max-width: none; margin: 0; }
+.accordion-content .accordion-content { max-height: none; overflow: visible; box-shadow: none; }
+
+/* Link buttons (.accordion-link / .menu-button) */
+.accordion-content a {
+  display: block;
+  margin: 8px 0;
+  padding: 12px 14px;                   /* comfortable tap target */
+  background-color: var(--purple-600);  /* white text passes contrast on this shade */
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: none;
+  text-align: center;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
 
 .copy-email-button {
   display: block;
   width: 100%;
-  padding: 12px;
-  background-color: #a293d9;
-  color: white;
-  text-align: center;
-  font-size: 1rem;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  font-size: 0.85rem;
+  font-weight: normal;
+  overflow-wrap: anywhere;
 }
 
-.copy-email-button:hover {
-  background-color: #925bc4;
-  transform: translateY(-2px);
-}
-
-
-
-
-/* Apply rainbow gradient to header text */
-header h1 {
-  background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
-  -webkit-background-clip: text;
-  color: transparent;
-  font-family: 'Roboto', sans-serif;
-  font-weight: 500;
-  text-align: center;
-  padding: 10px;
-
-}
-
-
-/* Responsive Header Text for Smaller Screens */
-@media (max-width: 768px) {
-  header h1 {
-    font-size: 0.8rem; /* Scale down font size on tablets */
-  }
-}
-
-@media (max-width: 480px) {
-  header h1 {
-    font-size: 0.0.8rem; /* Further scale down font size on smaller phones */
-  }
-}
-
-button {
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  background-color: blue;
-  color: white;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: darkblue;
-}
-
-
+/* =====================================================================
+   Splash screen
+   ===================================================================== */
 #splashScreen {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.85); /* Dark background with slight transparency */
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000; /* Ensure it's above all other elements */
-  opacity: 1; /* Fully visible */
-  overflow:auto;
+  inset: 0;
+  z-index: 1000;
+  display: flex;                        /* JS toggles flex / none */
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px)
+           calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+  background-color: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-#splashScreen.hidden {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
-}
-
+/* margin:auto centers short content and lets tall content scroll from the top */
 #splashContent {
-  text-align: center;
+  margin: auto;
+  width: 100%;
   max-width: 600px;
-  padding: 20px;
-  background: #333333; /* Solid dark gray */
+  padding: 16px;
+  background: #333;
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  text-align: center;
 }
 
-/* Splash Screen Header with Rainbow Gradient */
 #splashContent h1 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet); /* Rainbow gradient */
-  -webkit-background-clip: text; /* Clip gradient to text */
-  color: transparent; /* Ensure gradient applies to text */
-  font-weight: bold; /* Bold for emphasis */
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 6vw, 2.5rem);
+  font-weight: bold;
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
-
 
 #splashContent h2 {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-  color: #f0e68c; /* Golden yellow for emphasis */
-}
-
-#splashContent p {
-  font-size: 1rem;
-  margin-bottom: 1.5rem;
-  line-height: 1.5;
-  color: #e0e0e0; /* Light gray text for readability */
+  margin: 0 0 1rem;
+  font-size: clamp(0.95rem, 4vw, 1.5rem);
+  line-height: 1.3;
+  color: var(--gold);
 }
 
 #splashContent ul {
-  text-align: left;
-  margin: 0 auto 1.5rem auto;
-  padding: 0;
-  list-style-type: disc;
   max-width: 500px;
-  color: #ffffff;
+  margin: 0 auto 1.25rem;
+  padding: 0 0 0 1.2rem;
+  text-align: left;
+  list-style: disc;
+  color: #fff;
 }
+#splashContent ul li { margin-bottom: 0.6rem; font-size: 0.95rem; line-height: 1.4; }
+#splashContent small { font-size: inherit; }          /* <small> inside the list made text unreadably tiny */
 
-#splashContent ul li {
-  margin-bottom: 0.5rem;
-  line-height: 1.4;
-  font-size: 0.9rem;
+#howToGifContainer img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* Phones: buttons stack full width, "Enter Map" first */
+#splashContent > button {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
 }
+#startButton { font-size: 1.05rem; }
 
+#splashContent::-webkit-scrollbar { width: 6px; }
+#splashContent::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.5); border-radius: 3px; }
 
-/* General widget adjustments for smaller screens */
-@media (max-width: 768px) {
-  .esri-ui-bottom-right,
-  .esri-ui-bottom-left {
-    bottom: 10px !important; /* Raise the widgets */
-  }
-
-  .esri-ui {
-    padding-bottom: 10px; /* Ensure enough spacing from the bottom */
-  }
-}
-
-/* Further adjustments for very small screens (phones) */
-@media (max-width: 480px) {
-  .esri-ui-bottom-right,
-  .esri-ui-bottom-left {
-    bottom: 10px !important; /* Adjust further for very small screens */
-    width: 95%;
-    height: 95%;
-    overflow: scroll;
-  }
-}
-
-/* Apply rainbow colors to search input text */
-.esri-search__input {
-  background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
-  -webkit-background-clip: text;
-  color: transparent; /* Ensures gradient applies to text */
-  font-weight: bold; /* Optional: Make text bold for emphasis */
-}
-
-/* Mobile-Specific Adjustments */
-@media (max-width: 480px) {
-  #splashContent {
-    max-width: 80%; /* Fill most of the screen */
-    max-height: 80%; /* Constrain height for smaller screens */
-    padding: 20px; /* Adjust padding */
-    padding-top: 5px;
-    overflow-y: auto; /* Allow scrolling for overflow content */
-    font-size: 0.8rem;
-  }
-
-  #splashContent h1 {
-    font-size: 1.2rem; /* Further scale down header */
-  }
-  #splashContent h2 {
-    font-size: 0.8rem; /* Scale down subheader */
-  }
-
-  #splashContent p {
-    font-size: 0.8rem; /* Adjust paragraph font size */
-  }
-}
-
-/* Scrollbar Styling for Mobile */
-#splashContent::-webkit-scrollbar {
-  width: 6px;
-}
-#splashContent::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.5);
-  border-radius: 3px;
-}
-
-
-
-
-
-#toggleGifButton {
-  padding: 4px 8px;
-  background-color: #925bc4; /* Purple button */
-  border: none;
-  color: white;
-  font-size: 0.8rem;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  margin-top: 0px;
-}
-
-
-#toggleGifButton:hover {
-  background-color: #8253b0; /* Darker purple */
-  transform: scale(1.05); /* Subtle zoom effect */
-}
-
-
-
-
-#startButton {
-  padding: 4px 8px;
-  background-color: #925bc4; /* Purple button */
-  border: none;
-  color: white;
-  font-size: 0.8rem;
-  margin-bottom: 0px;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-#startButton:hover {
-  background-color: #8253b0; /* Darker purple */
-  transform: scale(1.05); /* Subtle zoom effect */
-}
-
-
-
-
-#disclaimerButton {
-  padding: 4px 8px;
-  background-color: #925bc4; /* Purple button */
-  border: none;
-  margin-top: 2px;
-  color: white;
-  font-size: 0.8rem;
-  font-weight: bold;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-#disclaimerButton:hover {
-  background-color: #5a0099; /* Slightly lighter purple on hover */
-  transform: scale(1.05); /* Subtle zoom effect */
+/* =====================================================================
+   Modals: disclaimer + location form
+   ===================================================================== */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.7);
 }
 
 #disclaimerModal {
-  display: none; /* Hidden by default */
+  display: none;                        /* JS toggles block / none */
   position: fixed;
   top: 50%;
   left: 50%;
+  z-index: 1001;                        /* above the splash it is opened from */
   transform: translate(-50%, -50%);
-  width: 60%; /* Adjusted for better readability */
-  background-color: #ffffff;
+  width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
+  max-width: 640px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 16px 18px;
+  background: #fff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  padding: 20px 30px;
-  z-index: 1000;
   font-family: Arial, sans-serif;
   line-height: 1.5;
-  max-height: 80vh;
-  overflow: scroll;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
-
-#disclaimerContent h3 {
-  text-align: center;
-  margin-bottom: 15px;
-  font-size: 1.5rem;
-  color: #4b0082; /* Dark purple for the title */
-}
-
-#disclaimerContent p {
-  margin-bottom: 15px;
-  color: #333333; /* Dark text for readability */
-  font-size: 1rem;
-}
-
-#disclaimerContent a {
-  color: #4b0082;
-  text-decoration: underline;
-}
+#disclaimerContent h3 { margin: 0 0 12px; text-align: center; font-size: 1.25rem; color: var(--indigo); }
+#disclaimerContent p  { margin: 0 0 14px; font-size: 0.95rem; color: #333; }
+#disclaimerContent a  { color: var(--indigo); text-decoration: underline; overflow-wrap: anywhere; }
 
 #closeDisclaimer {
   display: block;
-  margin: 20px auto 0;
-  padding: 6px 10px;
-  background-color: #4b0082; /* Dark purple button */
-  color: #ffffff;
-  font-size: 0.9rem;
+  min-height: var(--tap);
+  margin: 16px auto 0;
+  padding: 8px 24px;
+  background-color: var(--indigo);
+  color: #fff;
   border: none;
   border-radius: 5px;
+  font-size: 0.95rem;
   cursor: pointer;
-  text-align: center;
 }
 
-#closeDisclaimer:hover {
-  background-color: #5a0099; /* Slightly lighter hover effect */
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Accordion Container in Header */
-.accordion-container {
-  display: flex;
-  justify-content: space-between; /* Spread out accordions */
-  flex-wrap: wrap; /* Ensure they can wrap if needed */
-  gap: 20px; /* Increase spacing between accordions */
-  max-width: 90%; /* Allow more width */
-  width: 100%;
-  margin: 0 auto;
-  padding: 10px;
-}
-
-/* Accordion Styling */
-.accordion {
-  flex: 1 1 auto; /* Allow flexible width */
-  max-width: 350px; /* Increase max width */
-  min-width: 180px; /* Set a reasonable minimum */
-  width: auto;
-  margin: 0 auto; /* Keep it centered */
-}
-
-/* Ensure the buttons take full width
-.accordion-button {
-  width: 100%;
-  text-align: center;
-  background-color: #925bc4;
-  color: white;
-  padding: 12px;
-  font-size: 1.1rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  box-sizing: border-box;
-  margin-bottom: 10px;
-} */
-
-.accordion-button {
-  width: 100%;
-  display: flex; /* Allow caret + text layout */
-  justify-content: space-between; /* Push caret to the right */
-  align-items: center;
-  background-color: #925bc4;
-  color: white;
-  padding: 12px;
-  font-size: 1.1rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  box-sizing: border-box;
-  margin-bottom: 10px;
-  text-align: left; /* Prevent centered text when using flex */
-}
-
-/* Caret styling */
-.accordion-button .caret {
-  margin-left: 10px;
-  transition: transform 0.3s ease;
-  display: inline-flex;
-}
-
-/* Rotate caret when active */
-.accordion-button.active .caret {
-  transform: rotate(180deg);
-}
-
-.accordion-button:hover {
-  background-color: #8253b0;
-  transform: scale(1.02);
-}
-
-/* Accordion Content */
-.accordion-content {
-  display: none; /* Hidden by default */
-  background-color: #e0d8f3;
-  color: #121212;
-  padding: 15px;
-  border-left: 4px solid #6c4aad;
-  margin-top: 5px;
-  border-radius: 4px;
-  max-height: 500px;
-  overflow-y: auto;
-  width: 100%; /* Ensure content uses full available space */
-  box-sizing: border-box;
-}
-
-/* Adjust links inside accordion content */
-.accordion-content a {
-  display: block; /* Ensure links stack vertically */
-  margin: 12px 0; /* Increase spacing between links */
-  padding: 12px 15px; /* Add more padding for a better click target */
-  background-color: #a293d9; /* Purple */
-  color: white;
-  text-decoration: none;
-  border-radius: 6px; /* Slightly round edges */
-  text-align: center;
-  overflow-wrap: break-word; /* Prevent text overflow */
-  word-break: break-word;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-/* Increase spacing and provide a hover effect */
-.accordion-content a:hover {
-  background-color: #925bc4; /* Darker purple */
-  transform: translateY(-2px); /* Lift effect on hover */
-}
-
-/* Allow expansion on desktop */
-@media (min-width: 1024px) {
-  .accordion-container {
-    max-width: 100%;
-    padding: 20px;
-  }
-
-  .accordion {
-    flex: 1 1 30%; /* Each accordion takes 30% of the container */
-    max-width: 400px;
-  }
-
-  .accordion-content {
-    max-width: 700px; /* Ensure content has room to expand */
-    padding: 20px;
-  }
-}
-
-/* Tablet adjustments */
-@media (max-width: 768px) {
-  .accordion {
-    width: 100%;
-    max-width: none;
-  }
-
-  .accordion-button {
-    font-size: 1rem;
-    padding: 10px;
-  }
-
-  .accordion-content {
-    padding: 10px;
-    max-height: 300px;
-  }
-}
-
-/* Mobile adjustments */
-@media (max-width: 480px) {
-  .accordion-button {
-    font-size: 0.9rem;
-    padding: 8px;
-  }
-
-  .accordion-content {
-    padding: 8px;
-    max-height: 250px;
-  }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-/* Form Modal */
+/* Location form (the HTML sets some of these inline, so width needs !important) */
 #formModal {
-  display: none;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgb(255, 255, 255);
-  padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  width: 90%;
-  max-width: 500px;
+  width: calc(100% - 24px) !important;
+  max-width: 500px !important;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
+#formModal h3 { margin: 0 0 12px; font-size: 1.1rem; color: #333; }
 
-
-
-/* Close Button */
-#formModal .close-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #333;
-}
-
-/* Input Fields */
-#formModal input[type="text"],
-#formModal input[type="date"],
-#formModal textarea {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 1rem;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-}
-
-/* Hidden Latitude/Longitude */
-#formModal input[type="hidden"] {
-  display: none;
-}
-
-/* Buttons */
-#formModal button {
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  margin-top: 10px;
-  width: 100%; /* Full width */
-}
-
-#formModal button[type="submit"] {
-  background-color: #f0e68c;
-  color: #121212;
-}
-
-#formModal button[type="submit"]:hover {
-  background-color: #d4c058;
-}
-
-#formModal div {
-  margin-bottom: 1rem;
-}
-
-#formModal div label {
+/* 16px stops iOS Safari zooming the page when a field is focused */
+#formModal input {
   display: block;
-  margin-bottom: 0.3rem;
-  font-size: 0.9rem;
-  color: #333;
-}
-
-#formModal div input {
   width: 100%;
+  min-height: var(--tap);
+  margin: 0 0 10px;
+  padding: 10px;
+  background-color: #f7f4fd;
+  color: #121212;
+  border: 1px solid #c9bde8;
+  border-radius: 8px;
+  font-size: 16px;
+}
+#formModal input[readonly] { background-color: #ece8f5; }
+
+#formModal button {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: 8px;
   padding: 10px;
   border: none;
   border-radius: 8px;
   font-size: 1rem;
-  color: #121212;
-  background-color: #711f8a;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
 }
+#formModal button[type="button"] { background-color: var(--purple-600); color: #fff; }   /* Get My Location */
+#formModal button[type="submit"] { background-color: var(--gold); color: #121212; }
+#formModal #closeButton          { background-color: #e5e5e5; color: #333; }
 
-
-
-
-
-
-/* Overlay Styling */
-#overlay {
-  display: none; /* Hidden by default */
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.7); /* Dark semi-transparent overlay */
-  z-index: 999;
-}
-
-
-
-
-
-
-#viewDiv {
-  position: relative; /* Ensures absolute elements inside are positioned relative to this */
-  height: 80vh; /* Ensures it has height to contain the map */
-}
-
-#searchDiv {
-  position: absolute;
-  bottom: 30px;
-  right: 20px;
-  z-index: 10;
-  /* Additional styling as needed */
-}
-
-/* Map Container */
-#viewDiv {
-  height: 80vh; /* Adjust for header/footer, keeping it dynamic */
-  width: 100%; /* Use full width */
-  overflow: hidden; /* Prevent overflow */
-  position: relative; /* For positioning child elements */
-  z-index: 10; /* Base layer */
-}
-
-#mapContainer {
-  flex: auto; /* Use remaining space */
-  width: 100%; /* Full width */
-  height: 100%; /* Full height */
-  overflow: hidden; /* Prevent scrollbars */
+/* =====================================================================
+   Map
+   ===================================================================== */
+main {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;                        /* lets the map shrink instead of overflowing */
 }
 
-/* Parent Container */
-#mapWrapper {
-  display: flex;
-  flex-direction: column;
-  height: 90vh; /* Full viewport height */
+#viewDiv {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
-/* Map Container */
-#viewDiv {
-  flex: auto; /* Take up remaining space */
-  width: 100%; /* Full width */
-}
-
-/* Adjustments for Mobile */
-@media only screen and (max-width: 480px) {
-  #viewDiv {
-    height: 72vh; /* Map takes up 70% of the screen height */
-    width: 100%;
-    display: flex;
-  }
-}
-
-
-
-
-
-
-
-
-
-
-
-/* Ensure .hidden class is consistently applied */
-.hidden {
-  display: none !important; /* Override visibility */
-}
-
-
-
-
-
-.esri-ui-bottom-left {
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* Add spacing between widgets */
-}
-
-
-
-/* Widget Buttons */
-.map-toggle-button {
-  position: fixed; /* Position button on map */
-  top: 13px;
-  right: 10px;
-  z-index: 5; /* Above layer list */
-  background-color: #a293d9; /* Purple button */
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-.map-toggle-button:hover {
-  background-color: #8253b0; /* Darker purple on hover */
-  transform: scale(1.05); /* Subtle zoom effect */
-}
-
-
-
-.esri-ui {
-  position: absolute; /* Required for proper widget placement */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10; /* Ensure it is above the map */
-  pointer-events: none; /* Allow interactions with widgets */
-}
-
-.esri-widget {
-  pointer-events: auto; /* Ensure widgets are interactive */
-}
-
-
-.widget-bottom {
+/* Search box (child of #viewDiv): bottom-right, leaves room for the legend button on the left */
+#searchDiv {
   position: absolute;
-  bottom: 20px;
-  left: 20px;
-  z-index: 11; /* Ensure it's above other elements */
-}
-
-
-
-
-
-/* Desktop Styles */
-.esri-search {
-  bottom: 40px !important; /* Ensure it stays within the viewport */
-  right: 5px !important; /* Add padding from the edges */
-  z-index: 10; /* Ensure it appears above other elements */
-  width: 15%; /* Wider search bar on larger screens */
-  background-color: white;
-}
-
-
-/* Mobile Styles */
-@media (max-width: 768px) {
-  .esri-search {
-    bottom: 40px !important; /* Move it closer to the bottom */
-    right: 10px !important; /* Adjust padding for smaller screens */
-    width: 45%; /* Make it take up more space horizontally */
-  }
-}
-
-
-#layerListDiv {
-  opacity: 0; /* Fully hidden */
-  visibility: hidden; /* Inaccessible */
-  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out; /* Smooth transition */
-}
-
-#layerListDiv.visible {
-  opacity: 1; /* Fully visible */
-  visibility: visible; /* Accessible */
-}
-
-/* Dark Mode for LayerList Widget */
-.esri-layer-list {
-  background-color: #1E1E1E; /* Widget background */
-  color: #E0E0E0; /* Light text */
-}
-
-.esri-layer-list__item {
-  background-color: #2A2A2A; /* Layer background */
-  color: #E0E0E0; /* Light text for layer names */
-  border: 1px solid #333;
-  margin-bottom: 5px;
-  border-radius: 4px;
-
-  padding: 5px;
-}
-
-.esri-layer-list__item-label {
-  color: #cf74c8; /* Bright white for labels */
-}
-
-.esri-layer-list__child-toggle {
-  color: #a293d9; /* Purple toggle arrows */
-}
-
-.esri-layer-list__item:hover {
-  background-color: #3A3A3A; /* Slightly lighter grey */
-}
-
-
-
-
-
-
-
-
-
-@media (max-width: 480px) {
-  /* Search bar adjustment for very small screens */
-  .esri-ui .esri-search {
-    bottom: 10px !important; /* Raise even higher */
-    width: 50% !important; /* Smaller width for phones */
-    position: fixed;
-  }
-
-  
-
-  /* Toggle button adjustment for very small screens */
-  .esri-ui .widget-bottom,
-  .esri-ui #addLocationButton {
-    bottom: 10px !important; /* Raise toggle button higher */
-    position: fixed;
-  }
-}
-
-
-
-
-
-
-
-
-
-/* Default for desktop */
-#addLocationButton {
-  position: fixed;
-  bottom: 20px; /* Base position */
-  left: 10px;
-  padding: 10px 15px;
-  background-color: #6c4aad;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
+  right: calc(var(--safe-right) + 10px);
+  bottom: calc(var(--safe-bottom) + 28px);      /* clears the Esri attribution strip */
   z-index: 10;
+  width: min(300px, calc(100vw - 90px));
 }
 
-#addLocationButton:hover {
-  background-color: #5b399d;
-}
+.esri-search { width: 100%; background-color: #fff; }
 
-
-
-
-/* Force adjustments for smaller screens */
-@media (max-width: 768px) {
-  /* Search bar adjustment */
-  .esri-ui .esri-search {
-    bottom: 25px !important; /* Raise above bottom */
-    width: 200px; /* Reduce width for tablets */
-    position: fixed;
-  }
-
-  /* Toggle button adjustment */
-  .esri-ui .widget-bottom,
-  .esri-ui #addLocationButton {
-    position: relative;
-    bottom: 20px;
-  }
-}
-
-
-
-/* Adjustments for tablets (768px and below) */
-@media (max-width: 768px) {
-  #addLocationButton {
-    bottom: 10px !important; /* Raise above bottom */
-    width: 14
-    0px; /* Reduce width for tablets */
-    position: relative;
-  }
-}
-
-/* Adjustments for mobile phones (480px and below) */
-@media (max-width: 480px) {
-  #addLocationButton {
-    bottom: 30px !important; /* Raise above bottom */
-    width: 80px; /* Reduce width for tablets */
-    position: fixed;
-    height: 8%;
-    font: 0.4em sans-serif;
-  }
-}
-
-
-/* Popup content */
-.esri-popup__content {
-  font-size: 0.9rem;
-  line-height: 1.4;
-  color: #333;
-  padding: 10px;
-  z-index: 15;
-}
-
-/* Popup header */
-.esri-popup__header-title {
-  font-size: 1.2rem;
+/* Rainbow typed text. 16px stops iOS focus-zoom. */
+.esri-search__input {
+  font-size: 16px;
   font-weight: bold;
-  color: #faf9fb; /* Purple */
+  background: var(--rainbow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.esri-search__input::placeholder { color: #666; -webkit-text-fill-color: #666; }
+
+/* =====================================================================
+   Esri widgets (4.27 dark theme supplies the base look)
+   ===================================================================== */
+/* Keep corner widgets clear of notches and the home bar */
+.esri-ui-top-left,
+.esri-ui-bottom-left   { margin-left: var(--safe-left); }
+.esri-ui-top-right,
+.esri-ui-bottom-right  { margin-right: var(--safe-right); }
+.esri-ui-bottom-left,
+.esri-ui-bottom-right  { margin-bottom: var(--safe-bottom); }
+
+/* Bigger touch targets on touch screens */
+@media (pointer: coarse) {
+  .esri-widget--button { width: 40px; height: 40px; }
 }
 
-/* Mobile-specific adjustments */
-@media (max-width: 480px) {
-  .esri-popup__content {
-    font-size: 0.8rem;
-    padding: 8px;
-    z-index: 15;
+/* Panels never outgrow the screen; they scroll inside instead */
+.esri-layer-list {
+  width: min(320px, calc(100vw - 24px));
+  max-height: 45vh;
+  max-height: 45dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.esri-legend {
+  max-width: calc(100vw - 24px);
+  max-height: 40vh;
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.esri-layer-list .esri-legend { max-height: none; }       /* legends nested in the layer list */
+
+/* Compact legend on phones: narrower, shorter, smaller type and symbols */
+@media (max-width: 600px) {
+  .esri-legend.esri-widget--panel {
+    width: min(230px, calc(100vw - 80px));
+    max-width: min(230px, calc(100vw - 80px));
+    max-height: 28vh;
+    max-height: 28dvh;
+    padding: 0;
+    font-size: 0.72rem;
   }
-  .esri-popup__header-title {
-    font-size: 1rem;
-  }
+  .esri-legend__service        { padding: 4px 6px; }
+  .esri-legend__layer-caption  { margin: 2px 0; font-size: 0.72rem; }
+  .esri-legend__layer-row      { margin: 2px 0; }
+  .esri-legend__layer-cell     { padding: 0 4px; }
+  .esri-legend__symbol         { transform: scale(0.8); transform-origin: left center; }
+  .esri-legend__layer-cell--symbols { min-width: 0; }
+}
+
+/* Short landscape phones: even less height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .esri-legend.esri-widget--panel { max-height: 45vh; max-height: 45dvh; }
+}
+
+/* LayerList accent colors */
+.esri-layer-list__item { margin-bottom: 5px; padding: 5px; border-radius: 4px; }
+.esri-layer-list__item-label   { color: #cf74c8; }
+.esri-layer-list__child-toggle { color: var(--purple); }
+
+/* Popups: let the dark theme set colors; just size for small screens */
+.esri-popup__content       { padding: 8px; font-size: 0.85rem; line-height: 1.4; }
+.esri-popup__header-title  { font-size: 1rem; font-weight: bold; color: #faf9fb; }
+
+/* =====================================================================
+   Hover effects only where a real pointer exists
+   ===================================================================== */
+@media (hover: hover) {
+  .icon-button:hover { background-color: rgba(255, 255, 255, 0.2); }
+  #startButton:hover,
+  #toggleGifButton:hover      { background-color: var(--purple-700); transform: scale(1.03); }
+  #disclaimerButton:hover     { background-color: #5a0099; transform: scale(1.03); }
+  #closeDisclaimer:hover      { background-color: #5a0099; }
+  .copy-email-button:hover    { background-color: var(--purple-700); }
+  .accordion-button:hover     { background-color: var(--purple-700); }
+  .accordion-content a:hover  { background-color: var(--purple-700); transform: translateY(-2px); }
+  #formModal button[type="submit"]:hover { background-color: #d4c058; }
+}
+
+/* =====================================================================
+   Short landscape phones: reclaim vertical space
+   ===================================================================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  header { padding-bottom: 2px; }
+  header h1 { padding-top: 2px; padding-bottom: 2px; font-size: 0.8rem; }
+  .accordion-container { padding: 0; }
+  .accordion-button { min-height: 36px; margin-bottom: 2px; padding-top: 4px; padding-bottom: 4px; }
+  .accordion-container > .accordion > .accordion-content { max-height: 60vh; max-height: 60dvh; }
+  #splashContent { padding: 10px 16px; }
+}
+
+/* =====================================================================
+   Small tablets and up (>= 600px)
+   ===================================================================== */
+@media (min-width: 600px) {
+  /* Splash buttons sit in a row */
+  #splashContent > button { display: inline-block; width: auto; margin: 8px 6px 0; }
+  #splashContent { padding: 24px; }
+  #splashContent ul li { font-size: 1rem; }
+
+  .accordion-button { font-size: 1rem; }
+  .accordion-content a { font-size: 0.95rem; }
+
+  #disclaimerModal { padding: 20px 30px; }
+  #disclaimerContent h3 { font-size: 1.5rem; }
+  #disclaimerContent p  { font-size: 1rem; }
+
+  .esri-popup__content      { padding: 10px; font-size: 0.9rem; }
+  .esri-popup__header-title { font-size: 1.2rem; }
+}
+
+/* =====================================================================
+   Tablet / desktop (>= 768px)
+   ===================================================================== */
+@media (min-width: 768px) {
+  header { padding-bottom: 8px; }
+  .icon-button { top: calc(var(--safe-top) + 6px); right: calc(var(--safe-right) + 12px); font-size: 1.5rem; }
+  #searchDiv { bottom: calc(var(--safe-bottom) + 40px); width: 300px; }
+}
+
+/* =====================================================================
+   Desktop (>= 1024px)
+   ===================================================================== */
+@media (min-width: 1024px) {
+  .accordion-container > .accordion { flex-basis: 400px; }
+  .accordion-container > .accordion > .accordion-content { max-width: 520px; max-height: 75vh; }
+  #searchDiv { right: 20px; width: 320px; }
 }
