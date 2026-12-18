@@ -15,7 +15,7 @@ require([
     container: "viewDiv",
     map,
     center: [-98.57, 39.82],
-    zoom: 3,
+    zoom: 4,
     popup: {
       dockEnabled: true,
       dockOptions: { buttonEnabled: false, position: "top", breakpoint: { width: 600, height: 400 } }
@@ -495,8 +495,7 @@ require([
         <h4>States, population-weighted <small>tap to zoom</small></h4>
         <div id="dashSviRank" class="dash-rank"></div>
         <div id="dashSviCard"></div>
-        <p class="dash-note">CDC/ATSDR SVI 2022. Percentile ranks run 0&ndash;1; higher means more socially vulnerable. State values average county scores weighted by population.</p>
-      </section>
+        <p class="dash-note">CDC/ATSDR SVI 2022. Percentile ranks run 0&ndash;1; higher means more socially vulnerable. State values average county scores weighted by population. <a href="https://svi2.cdc.gov/webapi/documents/publication?filename=SVI2022Documentation_ZCTA" target="_blank" rel="noopener">Read the SVI 2022 documentation</a>.</p>      </section>
 
       <section class="dash-sec" data-sec="compare" hidden>
         <div class="dash-two">
