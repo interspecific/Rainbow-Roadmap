@@ -10,268 +10,298 @@
   <link rel="stylesheet" href="https://js.arcgis.com/4.27/esri/themes/dark/main.css">
   <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css">
-  <!-- ArcGIS JavaScript -->
+  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Chart.js for dashboard charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <script src="https://js.arcgis.com/4.27/"></script>
   <script src="main.js"></script>
   <script src="accordion.js"></script>
+</head>
+<body>
 
+  <div id="splashScreen">
+    <div id="splashContent">
+      <h1>Rainbow Roadmap</h1>
+      <h2>An Interactive Map, Dashboard, and Resource Hub for LGBTQ+ & Social Vulnerability Data in the US</h2>
 
-  </head>
-  <body>
+      <ul>
+        <li>
+          <small><strong>View and Explore Layers:</strong> Click the <em>"Map Layers"</em> button in the top-right corner of the map. Use the drop-down arrows to expand groups, and click the <strong>eye icon</strong> to turn layers on or off.</small>
+        </li>
+        <li>
+          <small><strong>Zoom and Visibility:</strong> If a layer appears grayed out, zoom in or out until it becomes visible. Some layers only appear at certain zoom levels.</small>
+        </li>
+        <li>
+          <small><strong>Click on the Map:</strong> Select features on the map to open a pop-up with detailed data from that layer.</small>
+        </li>
+        <li>
+          <small><strong>Dashboard:</strong> Open the <em>"Dashboard"</em> button on the map to see dataset information, summary statistics, tables and charts for the active layer and any feature you click.</small>
+        </li>
+        <li>
+          <small><strong>Learn About the Data:</strong> Open the "Data Sources" section in the menu for links to the datasets used in this project.</small>
+        </li>
+        <li>
+          <small><strong>Need Help or See an Issue?</strong> Find our contact info in the menu.</small>
+        </li>
+      </ul>
 
-    <div id="splashScreen">
-      <div id="splashContent">
-        <h1>Rainbow Roadmap</h1>
-        <h2>An Interactive Map and Resource Hub of Social and Climate Data</h2>
-
-    
-        <ul>
-          <li>
-            <small><strong>View and Explore Layers:</strong> Click the <em>"Map Layers"</em> button in the top-right corner of the map. Use the drop-down arrows to expand groups, and click the <strong>eye icon</strong> to turn layers on or off.</small>
-          </li>
-          <li>
-            <small><strong>Zoom and Visibility:</strong> If a layer appears grayed out, zoom in or out until it becomes visible. Some layers only appear at certain zoom levels.</small>
-          </li>
-          <li>
-            <small><strong>Click on the Map:</strong> Select features on the map to open a pop-up with detailed data from that layer.</small>
-          </li>
-          <li>
-           <small><strong>Learn About the Data:</strong> Open the "Data Sources" section in the menu for links to the datasets used in this project.</small>
-          </li>
-          <li>
-           <small><strong>Need Help or See an Issue?</strong> Find our contact info in the menu.</small>
-          </li>
-        </ul>
-    
-        <!-- 🔘 Toggle GIF Button -->
-
-    
-        <!-- 📽 GIF Container -->
-        <div id="howToGifContainer" style="display: none; margin-top: 20px;">
-          <img src="https://i.imgur.com/ecUKnBw.gif" alt="How to Use Demo" style="max-width: 100%; border-radius: 10px;">
-        </div>
-        
-        <button id="startButton">Enter Map</button>
-        <button id="toggleGifButton">View Demo GIF</button>        
-        <button id="disclaimerButton">Read Disclaimer</button>
-
+      <div id="howToGifContainer" style="display: none; margin-top: 20px;">
+        <img src="https://i.imgur.com/ecUKnBw.gif" alt="How to Use Demo" style="max-width: 100%; border-radius: 10px;">
       </div>
+
+      <button id="startButton">Enter Map</button>
+      <button id="toggleGifButton">View Demo GIF</button>        
+      <button id="disclaimerButton">Read Disclaimer</button>
     </div>
-    
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const toggleBtn = document.getElementById("toggleGifButton");
-        const gifContainer = document.getElementById("howToGifContainer");
-    
-        toggleBtn.addEventListener("click", () => {
-          const isVisible = gifContainer.style.display === "block";
-          gifContainer.style.display = isVisible ? "none" : "block";
-          toggleBtn.textContent = isVisible ? "Show Demo GIF" : "Hide Demo GIF";
-        });
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const toggleBtn = document.getElementById("toggleGifButton");
+      const gifContainer = document.getElementById("howToGifContainer");
+
+      toggleBtn.addEventListener("click", () => {
+        const isVisible = gifContainer.style.display === "block";
+        gifContainer.style.display = isVisible ? "none" : "block";
+        toggleBtn.textContent = isVisible ? "Show Demo GIF" : "Hide Demo GIF";
       });
-    </script>
-    
-    
-    
-    
-    
-<!-- Disclaimer Popup -->
-<div id="disclaimerModal">
-  <div id="disclaimerContent">
-    <h3>Disclaimer</h3>
-    <p>
-      The information provided in this app is for informational and educational purposes only. While efforts 
-      have been made to ensure the accuracy and reliability of the data and resources presented, the creators 
-      of this app do not guarantee the completeness, timeliness, or correctness of the information.
-    </p>
-    <p>
-      This app should not be used as a sole resource for making decisions regarding health, legal, financial, 
-      or other critical matters. Users are encouraged to consult relevant professionals or official sources 
-      for advice specific to their needs. Links to external websites are provided for convenience and do not 
-      imply endorsement of the content or views expressed on those sites.
-    </p>
-    <p>
-      By using this app, you acknowledge and agree that the creators are not liable for any errors, omissions, 
-      or outcomes resulting from the use or misuse of the information provided.
-    </p>
-    <p>
-      If you have any questions or concerns about the content presented, please contact us at 
-      <a href="mailto:contact.rainbowroadmap@gmail.com">contact.rainbowroadmap@gmail.com</a>.
-    </p>
-    <button id="closeDisclaimer">Close</button>
+    });
+  </script>
+
+  <!-- Disclaimer Popup -->
+  <div id="disclaimerModal">
+    <div id="disclaimerContent">
+      <h3>Disclaimer</h3>
+      <p>
+        The information provided in this app is for informational and educational purposes only. While efforts 
+        have been made to ensure the accuracy and reliability of the data and resources presented, the creators 
+        of this app do not guarantee the completeness, timeliness, or correctness of the information.
+      </p>
+      <p>
+        This app should not be used as a sole resource for making decisions regarding health, legal, financial, 
+        or other critical matters. Users are encouraged to consult relevant professionals or official sources 
+        for advice specific to their needs. Links to external websites are provided for convenience and do not 
+        imply endorsement of the content or views expressed on those sites.
+      </p>
+      <p>
+        By using this app, you acknowledge and agree that the creators are not liable for any errors, omissions, 
+        or outcomes resulting from the use or misuse of the information provided.
+      </p>
+      <p>
+        If you have any questions or concerns about the content presented, please contact us at 
+        <a href="mailto:contact.rainbowroadmap@gmail.com">contact.rainbowroadmap@gmail.com</a>.
+      </p>
+      <button id="closeDisclaimer">Close</button>
+    </div>
   </div>
-</div>
 
+  <header>
+    <h1>Rainbow Roadmap</h1>
+    <button id="showSplashButton" class="icon-button" title="Show Splash Screen">
+      <i class="fas fa-info-circle"></i>
+    </button>
 
-<header>
-  <h1>Rainbow Roadmap: An Interactive Map and Resource Hub of Social and Climate Data</h1>
-  <button id="showSplashButton" class="icon-button" title="Show Splash Screen">
-    <i class="fas fa-info-circle"></i>
-  </button>
-
-
-
-   <!-- Main Accordion -->
-  <div class="accordion-container">
-    <div class="accordion">
-      <button class="accordion-button">
-        <i class="fas fa-bars toggle-icon"></i>
-        <span class="toggle-text">More</span>
-        <span class="caret"><i class="fas fa-caret-down"></i></span>
-      </button>
-      
-      
-      <div class="accordion-content">
-        <!-- Nested Accordions -->
-        <div class="accordion">
-          <button class="accordion-button"><i class='fas fa-rainbow'></i>LGBTQ State Legislation<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
- 
-          <div class="accordion-content">
-            <a href="https://www.erininthemorning.com/p/final-pre-election-2024-anti-trans" target="_blank" class="accordion-link">Erin Reed (Substack) LGBTQ Legislation and Travel Risk Map Data</a>
-          </div>
-        </div>
-
-
-
-
-
-
-
-        <div class="accordion">
-          <button class="accordion-button"><i class="fas fa-map-marked-alt"></i>Map Data Sources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-          <div class="accordion-content">
-            <a href="https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824" target="_blank" class="menu-button">Gender Identity and Sexual Orientation</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=8c2e7aed60b24e439bb277c914759747" target="_blank" class="menu-button">USA 2020 Census Household Characteristics</a>
-            <a href="https://www.arcgis.com/home/item.html?id=dd86c378a5d94483be9cb25996d873a4&sublayer=0" target="_blank" class="menu-button">USA 119th Congressional Districts</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8" target="_blank" class="menu-button">County Health Rankings 2020</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=4bd9b6892530404abfe13645fcb5099a" target="_blank" class="menu-button">National Hydrography Dataset Plus</a>
-            <a href="https://services7.arcgis.com/oF9CDB4lUYF7Um9q/arcgis/rest/services/NA_Political_Divisions_Polygons/FeatureServer/6" target="_blank" class="menu-button">Political Divisions Polygons</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=65197e0837494539b094b7f6c29a9c54" target="_blank" class="menu-button">Reservoirs of the U.S. Army Corps of Engineers</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=926e71d8622f4da395e7a2fdb63c83bb" target="_blank" class="menu-button">USDA Census of Agriculture 2022 - Labor</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=3dc261503ad54484a726e3dab72d4e18" target="_blank" class="menu-button">Economic Damage from Climate Change</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=e49e181ac82c46edac3ae601ebb3ef2d" target="_blank" class="menu-button">USA Parks</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=41a17452810f4b6f819924f8638c520f" target="_blank" class="menu-button">Federal American Indian Reservations</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=5e92f2e0930848faa40480bcb4fdc44e" target="_blank" class="menu-button">USA Federal Lands</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=03e2a793112e46fb8d5189daa7fd5d22" target="_blank" class="menu-button">FEMA Regions</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=986e0b86c8e447549aaecbed728538f0#" target="_blank" class="menu-button">USA Federal Lands</a>
-            <a href="https://osugisci.maps.arcgis.com/home/item.html?id=2b245b7f816044d7a779a61a5844be23" target="_blank" class="menu-button">USA Flood Hazard Areas</a>
-          </div>
-        <div class="accordion">
-          <button class="accordion-button"><i class="fas fa-heart"></i>LGBTQ and Reproductive Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-          <div class="accordion-content">
-            <a href="https://www.everywhereisqueer.com/map" target="_blank" class="accordion-link">Everywhere is Queer Map</a>
-            <a href="https://states.guttmacher.org/policies/" target="_blank" class="accordion-link">US Abortion Policy Map</a>
-            <a href="https://www.outcarehealth.org/about/" target="_blank" class="accordion-link">OutCare Health</a>
-            <a href="https://www.thegalap.org/about" target="_blank" class="accordion-link">The GALAP</a>
-            <a href="https://victoryfund.org/about/" target="_blank" class="accordion-link">Victory Fund</a>
-            <a href="https://www.thetrevorproject.org/" target="_blank" class="accordion-link">The Trevor Project</a>
-          </div>
-        </div>
-        <div class="accordion">
-          <button class="accordion-button"><i class="fas fa-globe-americas"></i>Climate Change Resources          <span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-          <div class="accordion-content">
-            <a href="https://www.climatetown.news/" target="_blank" class="accordion-link">Climate Town News</a>
-            <a href="https://www.climatechangemakers.org/" target="_blank" class="accordion-link">Climate Change Makers</a>
-            <a href="https://crt-climate-explorer.nemac.org/" target="_blank" class="accordion-link">The Climate Explorer Tool</a>     
-            <a href="https://www.ipcc.ch/reports/" target="_blank" class="accordion-link">IPCC Climate Change Reports</a>     
-            <a href="https://www.pnas.org/doi/10.1073/pnas.1910114117" target="_blank" class="accordion-link">The Future of the Human Climate Niche (Article)</a>
-          </div>
-        </div>
-
-                <!-- New Empower Yourself Online Section -->
-                <div class="accordion">
-                  <button class="accordion-button"><i class="fas fa-shield-alt"></i>Online Security Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-                  <div class="accordion-content">
-                    <a href="https://signal.org/" target="_blank" class="accordion-link">Signal Private Messenger (encrypted mobile messaging app)</a>
-                    <a href="https://proton.me/" target="_blank" class="accordion-link">ProtonMail (encrypted email)</a>
-                    <a href="https://archive.org/about" target="_blank" class="accordion-link">Internet Archive (website)</a>
-                    <a href="https://www.pcmag.com/picks/the-best-vpn-services" target="_blank" class="accordion-link">Best VPN Services - PCMag (article)</a>
-                    <a href="https://www.reddit.com/r/software/comments/vc1wf5/a_list_of_free_opensource_apps_i_use_on_windows/" target="_blank" class="accordion-link">Free and Open-Source Apps on Windows (reddit thread)</a>
-                    <a href="https://haveibeenpwned.com/" target="_blank" class="accordion-link">Have I Been Pwned? (check if your info is in a data breach)</a>
-                    <a href="https://ssd.eff.org/" target="_blank" class="accordion-link">EFF Surveillance Self-Defense (resources for online security)</a>
-                    <a href="https://www.anonymoushackers.net/" target="_blank" class="accordion-link">Anonymous News (occasional news updates, some security resources)</a>
-                  </div>
-                <!-- New Immigrant Resources Section -->
-                <div class="accordion">
-                  <button class="accordion-button"><i class="fas fa-passport"></i>Immigrant Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-                  <div class="accordion-content">
-                    <a href="https://www.ilrc.org/red-cards-tarjetas-rojas" target="_blank" class="accordion-link">ILRC Red Cards</a>
-                    <a href="https://www.ilrc.org/" target="_blank" class="accordion-link">ILRC Main Page</a>
-                    <a href="https://immigrantjustice.org/know-your-rights/what-do-if-you-or-loved-one-detained" target="_blank" class="accordion-link">Know Your Rights: Detention</a>
-                    <a href="https://www.adams14.org/students-and-families/immigrant-legal-protection-resource-guide" target="_blank" class="accordion-link">Immigrant Legal Protection Guide</a>
-                    <a href="https://worldrelief.org/immigrant-resource-hub/" target="_blank" class="accordion-link">World Relief Immigrant Resource Hub</a>
-                    <a href="https://childrenthriveaction.org/2025/01/protecting-immigrant-families-toolkit/" target="_blank" class="accordion-link">Protecting Immigrant Families Toolkit</a>
-                  </div>
-                </div>
-
-        </div>
-        <div class="accordion">
-          <button class="accordion-button"><i class="fas fa-vote-yea"></i>Political Engagement<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-          <div class="accordion-content">
-            <a href="https://www.dsausa.org/" target="_blank" class="accordion-link">Democratic Socialists of America</a>
-            <a href="https://www.ballotready.org/" target="_blank" class="accordion-link">BallotReady</a>
-            <a href="https://www.vote.org/" target="_blank" class="accordion-link">Vote.org</a>
-            <a href="https://sunlightfoundation.com/" target="_blank" class="accordion-link">Sunlight Foundation</a>
-          </div>
-        </div>
-
+    <!-- Main Accordion -->
+    <div class="accordion-container">
+      <div class="accordion">
+        <button class="accordion-button">
+          <i class="fas fa-bars toggle-icon"></i>
+          <span class="toggle-text">More</span>
+          <span class="caret"><i class="fas fa-caret-down"></i></span>
+        </button>
         
-        <div class="accordion">
-          <button class="accordion-button"><i class="fas fa-envelope"></i>Contact<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-          <div class="accordion-content">
-            <button class="copy-email-button" onclick="copyEmail()">Copy Email: contact.rainbowroadmap@gmail.com</button>
+        <div class="accordion-content">
+          <!-- Nested Accordions -->
+          <div class="accordion">
+            <button class="accordion-button"><i class='fas fa-rainbow'></i>LGBTQ State Legislation<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.erininthemorning.com/p/final-pre-election-2024-anti-trans" target="_blank" class="accordion-link">Erin Reed (Substack) LGBTQ Legislation and Travel Risk Map Data</a>
+            </div>
           </div>
-        </div>
-        
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-map-marked-alt"></i>Map Data Sources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824" target="_blank" class="menu-button">Gender Identity and Sexual Orientation</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=8c2e7aed60b24e439bb277c914759747" target="_blank" class="menu-button">USA 2020 Census Household Characteristics</a>
+              <a href="https://www.arcgis.com/home/item.html?id=dd86c378a5d94483be9cb25996d873a4&sublayer=0" target="_blank" class="menu-button">USA 119th Congressional Districts</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8" target="_blank" class="menu-button">County Health Rankings 2020</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=4bd9b6892530404abfe13645fcb5099a" target="_blank" class="menu-button">National Hydrography Dataset Plus</a>
+              <a href="https://services7.arcgis.com/oF9CDB4lUYF7Um9q/arcgis/rest/services/NA_Political_Divisions_Polygons/FeatureServer/6" target="_blank" class="menu-button">Political Divisions Polygons</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=65197e0837494539b094b7f6c29a9c54" target="_blank" class="menu-button">Reservoirs of the U.S. Army Corps of Engineers</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=926e71d8622f4da395e7a2fdb63c83bb" target="_blank" class="menu-button">USDA Census of Agriculture 2022 - Labor</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=3dc261503ad54484a726e3dab72d4e18" target="_blank" class="menu-button">Economic Damage from Climate Change</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=e49e181ac82c46edac3ae601ebb3ef2d" target="_blank" class="menu-button">USA Parks</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=41a17452810f4b6f819924f8638c520f" target="_blank" class="menu-button">Federal American Indian Reservations</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=5e92f2e0930848faa40480bcb4fdc44e" target="_blank" class="menu-button">USA Federal Lands</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=03e2a793112e46fb8d5189daa7fd5d22" target="_blank" class="menu-button">FEMA Regions</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=986e0b86c8e447549aaecbed728538f0#" target="_blank" class="menu-button">USA Federal Lands</a>
+              <a href="https://osugisci.maps.arcgis.com/home/item.html?id=2b245b7f816044d7a779a61a5844be23" target="_blank" class="menu-button">USA Flood Hazard Areas</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-heart"></i>LGBTQ and Reproductive Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.everywhereisqueer.com/map" target="_blank" class="accordion-link">Everywhere is Queer Map</a>
+              <a href="https://states.guttmacher.org/policies/" target="_blank" class="accordion-link">US Abortion Policy Map</a>
+              <a href="https://www.outcarehealth.org/about/" target="_blank" class="accordion-link">OutCare Health</a>
+              <a href="https://www.thegalap.org/about" target="_blank" class="accordion-link">The GALAP</a>
+              <a href="https://victoryfund.org/about/" target="_blank" class="accordion-link">Victory Fund</a>
+              <a href="https://www.thetrevorproject.org/" target="_blank" class="accordion-link">The Trevor Project</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-globe-americas"></i>Climate Change Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.climatetown.news/" target="_blank" class="accordion-link">Climate Town News</a>
+              <a href="https://www.climatechangemakers.org/" target="_blank" class="accordion-link">Climate Change Makers</a>
+              <a href="https://crt-climate-explorer.nemac.org/" target="_blank" class="accordion-link">The Climate Explorer Tool</a>     
+              <a href="https://www.ipcc.ch/reports/" target="_blank" class="accordion-link">IPCC Climate Change Reports</a>     
+              <a href="https://www.pnas.org/doi/10.1073/pnas.1910114117" target="_blank" class="accordion-link">The Future of the Human Climate Niche (Article)</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-shield-alt"></i>Online Security Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://signal.org/" target="_blank" class="accordion-link">Signal Private Messenger (encrypted mobile messaging app)</a>
+              <a href="https://proton.me/" target="_blank" class="accordion-link">ProtonMail (encrypted email)</a>
+              <a href="https://archive.org/about" target="_blank" class="accordion-link">Internet Archive (website)</a>
+              <a href="https://www.pcmag.com/picks/the-best-vpn-services" target="_blank" class="accordion-link">Best VPN Services - PCMag (article)</a>
+              <a href="https://www.reddit.com/r/software/comments/vc1wf5/a_list_of_free_opensource_apps_i_use_on_windows/" target="_blank" class="accordion-link">Free and Open-Source Apps on Windows (reddit thread)</a>
+              <a href="https://haveibeenpwned.com/" target="_blank" class="accordion-link">Have I Been Pwned? (check if your info is in a data breach)</a>
+              <a href="https://ssd.eff.org/" target="_blank" class="accordion-link">EFF Surveillance Self-Defense (resources for online security)</a>
+              <a href="https://www.anonymoushackers.net/" target="_blank" class="accordion-link">Anonymous News (occasional news updates, some security resources)</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-passport"></i>Immigrant Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.ilrc.org/red-cards-tarjetas-rojas" target="_blank" class="accordion-link">ILRC Red Cards</a>
+              <a href="https://www.ilrc.org/" target="_blank" class="accordion-link">ILRC Main Page</a>
+              <a href="https://immigrantjustice.org/know-your-rights/what-do-if-you-or-loved-one-detained" target="_blank" class="accordion-link">Know Your Rights: Detention</a>
+              <a href="https://www.adams14.org/students-and-families/immigrant-legal-protection-resource-guide" target="_blank" class="accordion-link">Immigrant Legal Protection Guide</a>
+              <a href="https://worldrelief.org/immigrant-resource-hub/" target="_blank" class="accordion-link">World Relief Immigrant Resource Hub</a>
+              <a href="https://childrenthriveaction.org/2025/01/protecting-immigrant-families-toolkit/" target="_blank" class="accordion-link">Protecting Immigrant Families Toolkit</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-vote-yea"></i>Political Engagement<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.dsausa.org/" target="_blank" class="accordion-link">Democratic Socialists of America</a>
+              <a href="https://www.ballotready.org/" target="_blank" class="accordion-link">BallotReady</a>
+              <a href="https://www.vote.org/" target="_blank" class="accordion-link">Vote.org</a>
+              <a href="https://sunlightfoundation.com/" target="_blank" class="accordion-link">Sunlight Foundation</a>
+            </div>
+          </div>
+
+          <div class="accordion">
+            <button class="accordion-button"><i class="fas fa-envelope"></i>Contact<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <button class="copy-email-button" onclick="copyEmail()">Copy Email: contact.rainbowroadmap@gmail.com</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
+  </header>
+
+  <!-- Modal for the form -->
+  <div id="overlay" style="display: none;" onclick="toggleForm()"></div>
+  <div id="formModal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+      background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); z-index: 1000; width: 80%; max-width: 500px;">
+    <form action="https://script.google.com/macros/s/AKfycbxnZ0gY1AExV5L-mVQDDtlnrdopLRRMkOyuojXzqG_m6pUP-JS1uaecxzkZ5v38Y0L9sw/exec" method="post">
+      <h3>Click Map to Copy Coordinates</h3>
+      <input name="Date" type="date" placeholder="Date" required>
+      <input name="Name" type="text" placeholder="Place Name" required>
+      <input name="Description" type="text" placeholder="Comments" required>
+      <input type="text" id="Latitude" name="Latitude" placeholder="Latitude" readonly>
+      <input type="text" id="Longitude" name="Longitude" placeholder="Longitude" readonly>
+      <button type="button" onclick="getLocation()">Get My Location (if enabled)</button>
+      <button type="submit">Submit</button>
+      <button type="button" id="closeButton">Close</button>
+    </form>
   </div>
-</header>
 
+  <main>
+    <!-- Map Container -->
+    <div id="viewDiv">
+      <!-- Search Widget Placeholder -->
+      <div id="searchDiv"></div>
+    </div>
 
+    <!-- ======================= DASHBOARD PANEL ======================= -->
+    <aside id="dashboardPanel" class="dashboard-panel" aria-label="Data dashboard">
+      <div class="dashboard-header">
+        <h2><i class="fas fa-chart-line"></i> Data Dashboard</h2>
+        <button id="closeDashboard" class="dashboard-close" title="Close dashboard">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
 
+      <div class="dashboard-body">
+        <!-- Dataset information -->
+        <section class="dash-section" id="dashInfoSection">
+          <h3><i class="fas fa-database"></i> Dataset Information</h3>
+          <div id="datasetInfo" class="dataset-info">
+            <p class="muted">Select a visible layer (or click a feature on the map) to see dataset details.</p>
+          </div>
+        </section>
 
-<!-- Modal for the form -->
-<div id="overlay" style="display: none;" onclick="toggleForm()"></div>
-<div id="formModal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-    background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); z-index: 1000; width: 80%; max-width: 500px;">
-  <form action="https://script.google.com/macros/s/AKfycbxnZ0gY1AExV5L-mVQDDtlnrdopLRRMkOyuojXzqG_m6pUP-JS1uaecxzkZ5v38Y0L9sw/exec" method="post">
-    <h3>Click Map to Copy Coordinates</h3>
-    <input name="Date" type="date" placeholder="Date" required>
-    <input name="Name" type="text" placeholder="Place Name" required>
-    <input name="Description" type="text" placeholder="Comments" required>
-    <input type="text" id="Latitude" name="Latitude" placeholder="Latitude" readonly>
-    <input type="text" id="Longitude" name="Longitude" placeholder="Longitude" readonly>
-    <button type="button" onclick="getLocation()">Get My Location (if enabled)</button>
-    <button type="submit">Submit</button>
-    <button type="button" id="closeButton">Close</button> <!-- The Close Button -->
-  </form>
-</div>
+        <!-- KPI stat tiles -->
+        <section class="dash-section" id="dashKpiSection">
+          <h3><i class="fas fa-gauge-high"></i> Summary Statistics</h3>
+          <div id="kpiTiles" class="kpi-tiles">
+            <p class="muted">No layer selected.</p>
+          </div>
+        </section>
 
+        <!-- Data table -->
+        <section class="dash-section" id="dashTableSection">
+          <h3><i class="fas fa-table"></i> Feature Data</h3>
+          <div class="table-scroll">
+            <table id="dataTable" class="data-table">
+              <thead><tr><th>Field</th><th>Value</th></tr></thead>
+              <tbody><tr><td colspan="2" class="muted">Click a feature on the map to populate this table.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
 
-<main>
-  <!-- Map Container -->
-  <div id="viewDiv">
-    <!-- Search Widget Placeholder -->
-    <div id="searchDiv"></div>
-  </div>
-</main>
+        <!-- Charts -->
+        <section class="dash-section" id="dashChartSection">
+          <h3><i class="fas fa-chart-bar"></i> Charts</h3>
+          <div class="chart-wrap">
+            <canvas id="barChart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="scatterChart"></canvas>
+          </div>
+        </section>
+      </div>
+    </aside>
 
-<script>
-  function copyEmail() {
-    const email = "contact.rainbowroadmap@gmail.com";
-    navigator.clipboard.writeText(email).then(() => {
-      alert("Email copied to clipboard!");
-    }).catch(err => {
-      console.error("Failed to copy email: ", err);
-    });
-  }
-</script>
+    <!-- Dashboard toggle button (placed on the map via JS) -->
+    <button id="dashboardToggle" class="dashboard-toggle" title="Open Data Dashboard">
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </button>
+  </main>
 
+  <script>
+    function copyEmail() {
+      const email = "contact.rainbowroadmap@gmail.com";
+      navigator.clipboard.writeText(email).then(() => {
+        alert("Email copied to clipboard!");
+      }).catch(err => {
+        console.error("Failed to copy email: ", err);
+      });
+    }
+  </script>
 
 </body>
 </html>
