@@ -15,7 +15,7 @@ require([
     container: "viewDiv",
     map,
     center: [-98.57, 39.82],
-    zoom: 4,
+    zoom: 5,
     popup: {
       dockEnabled: true,
       dockOptions: { buttonEnabled: false, position: "top", breakpoint: { width: 600, height: 400 } }
@@ -426,7 +426,7 @@ require([
     counties: [], states: {}, sviNat: null,
     loaded: null
   };
-  const INITIAL_VIEW = { center: [-98.57, 39.82], zoom: 4 };
+  const INITIAL_VIEW = { center: [-98.57, 39.82], zoom: 5 };
 
   // ---------- small helpers ----------
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
