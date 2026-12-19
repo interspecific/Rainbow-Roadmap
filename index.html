@@ -24,26 +24,21 @@
   <div id="splashScreen">
     <div id="splashContent">
       <h1>Rainbow Roadmap</h1>
-      <h2>An Interactive Map, Dashboard, and Resource Hub for LGBTQ+ & Social Vulnerability Data in the US</h2>
+      <h2>A Map and Dashboard of LGBTQ+ & Social Vulnerability Data in the US</h2>
 
       <ul>
+        <p></p>
         <li>
-          <small><strong>View and Explore Layers:</strong> Click the <em>"Map Layers"</em> button in the top-right corner of the map. Use the drop-down arrows to expand groups, and click the <strong>eye icon</strong> to turn layers on or off.</small>
+          <small><strong>Dashboard:</strong> See dataset information, summary statistics, tables and charts for the active layer and any feature you click.</small>
         </li>
         <li>
-          <small><strong>Zoom and Visibility:</strong> If a layer appears grayed out, zoom in or out until it becomes visible. Some layers only appear at certain zoom levels.</small>
+          <small><strong>View Map Layers:</strong> Click the <em>"Map Layers"</em> button in the top-right corner of the map.</small> 
         </li>
         <li>
-          <small><strong>Click on the Map:</strong> Select features on the map to open a pop-up with detailed data from that layer.</small>
+          <small><strong>Explore Map</strong> Select features on the map to open a pop-up with detailed data from that layer.</small>
         </li>
         <li>
-          <small><strong>Dashboard:</strong> Open the <em>"Dashboard"</em> button on the map to see dataset information, summary statistics, tables and charts for the active layer and any feature you click.</small>
-        </li>
-        <li>
-          <small><strong>Learn About the Data:</strong> Open the "Data Sources" section in the menu for links to the datasets used in this project.</small>
-        </li>
-        <li>
-          <small><strong>Need Help or See an Issue?</strong> Find our contact info in the menu.</small>
+          <small><strong>Data Sources:</strong> Open the "Data Sources" section in the menu for links to the datasets used in this project.</small>
         </li>
       </ul>
 
@@ -51,9 +46,9 @@
         <img src="https://i.imgur.com/ecUKnBw.gif" alt="How to Use Demo" style="max-width: 100%; border-radius: 10px;">
       </div>
 
-      <button id="startButton">Enter Map</button>
-      <button id="toggleGifButton">View Demo GIF</button>        
-      <button id="disclaimerButton">Read Disclaimer</button>
+      <button id="startButton">Enter</button>
+      <button id="toggleGifButton">How It Works</button>        
+      <button id="disclaimerButton">Disclaimer</button>
     </div>
   </div>
 
@@ -65,7 +60,7 @@
       toggleBtn.addEventListener("click", () => {
         const isVisible = gifContainer.style.display === "block";
         gifContainer.style.display = isVisible ? "none" : "block";
-        toggleBtn.textContent = isVisible ? "Show Demo GIF" : "Hide Demo GIF";
+        toggleBtn.textContent = isVisible ? "How It Works" : "Hide";
       });
     });
   </script>
@@ -90,7 +85,7 @@
         or outcomes resulting from the use or misuse of the information provided.
       </p>
       <p>
-        If you have any questions or concerns about the content presented, please contact us at 
+        If you have any questions or concerns, please contact us at 
         <a href="mailto:contact.rainbowroadmap@gmail.com">contact.rainbowroadmap@gmail.com</a>.
       </p>
       <button id="closeDisclaimer">Close</button>
@@ -115,14 +110,7 @@
         <div class="accordion-content">
           <!-- Nested Accordions -->
           <div class="accordion">
-            <button class="accordion-button"><i class='fas fa-rainbow'></i>LGBTQ State Legislation<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
-            <div class="accordion-content">
-              <a href="https://www.erininthemorning.com/p/final-pre-election-2024-anti-trans" target="_blank" class="accordion-link">Erin Reed (Substack) LGBTQ Legislation and Travel Risk Map Data</a>
-            </div>
-          </div>
-
-          <div class="accordion">
-            <button class="accordion-button"><i class="fas fa-map-marked-alt"></i>Map Data Sources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <button class="accordion-button"><i class="fas fa-map-marked-alt"></i>Data Sources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
             <div class="accordion-content">
               <a href="https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824" target="_blank" class="menu-button">Gender Identity and Sexual Orientation</a>
               <a href="https://www.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8" target="_blank" class="menu-button">CDC/ATSDR Social Vulnerability Index 2022</a>
@@ -131,7 +119,7 @@
           </div>
 
           <div class="accordion">
-            <button class="accordion-button"><i class="fas fa-heart"></i>LGBTQ and Reproductive Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <button class="accordion-button"><i class="fas fa-heart"></i>LGBTQ, Reproductive Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
             <div class="accordion-content">
               <a href="https://www.everywhereisqueer.com/map" target="_blank" class="accordion-link">Everywhere is Queer Map</a>
               <a href="https://states.guttmacher.org/policies/" target="_blank" class="accordion-link">US Abortion Policy Map</a>
@@ -143,7 +131,7 @@
           </div>
 
           <div class="accordion">
-            <button class="accordion-button"><i class="fas fa-globe-americas"></i>Climate Change Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <button class="accordion-button"><i class="fas fa-globe-americas"></i>Climate Change<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
             <div class="accordion-content">
               <a href="https://www.climatechangemakers.org/" target="_blank" class="accordion-link">Climate Change Makers</a>
               <a href="https://crt-climate-explorer.nemac.org/" target="_blank" class="accordion-link">The Climate Explorer Tool</a>     
@@ -153,13 +141,12 @@
           </div>
 
           <div class="accordion">
-            <button class="accordion-button"><i class="fas fa-shield-alt"></i>Online Security Resources<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <button class="accordion-button"><i class="fas fa-shield-alt"></i>Online Security<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
             <div class="accordion-content">
-              <a href="https://signal.org/" target="_blank" class="accordion-link">Signal Private Messenger (encrypted mobile messaging app)</a>
-              <a href="https://proton.me/" target="_blank" class="accordion-link">ProtonMail (encrypted email)</a>
-              <a href="https://www.pcmag.com/picks/the-best-vpn-services" target="_blank" class="accordion-link">Best VPN Services - PCMag (article)</a>
+              <a href="https://signal.org/" target="_blank" class="accordion-link">Signal Private Messenger</a>
+              <a href="https://proton.me/" target="_blank" class="accordion-link">ProtonMail</a>
+              <a href="https://www.pcmag.com/picks/the-best-vpn-services" target="_blank" class="accordion-link">Best VPN Services - PCMag</a>
               <a href="https://www.reddit.com/r/software/comments/vc1wf5/a_list_of_free_opensource_apps_i_use_on_windows/" target="_blank" class="accordion-link">Free and Open-Source Apps on Windows</a>
-              <a href="https://haveibeenpwned.com/" target="_blank" class="accordion-link">Have I Been Pwned?</a>
               <a href="https://ssd.eff.org/" target="_blank" class="accordion-link">EFF Surveillance Self-Defense</a>
             </div>
           </div>
@@ -185,7 +172,12 @@
               <a href="https://sunlightfoundation.com/" target="_blank" class="accordion-link">Sunlight Foundation</a>
             </div>
           </div>
-
+          <div class="accordion">
+            <button class="accordion-button"><i class='fas fa-rainbow'></i>LGBTQ State Legislation<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
+            <div class="accordion-content">
+              <a href="https://www.erininthemorning.com/p/final-pre-election-2024-anti-trans" target="_blank" class="accordion-link">Erin Reed (Substack) LGBTQ Legislation and Travel Risk Map Data</a>
+            </div>
+          </div>
           <div class="accordion">
             <button class="accordion-button"><i class="fas fa-envelope"></i>Contact<span class="caret"><i class="fas fa-caret-down"></i></span> </button>
             <div class="accordion-content">

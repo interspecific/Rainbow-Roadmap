@@ -426,6 +426,7 @@ require([
     counties: [], states: {}, sviNat: null,
     loaded: null
   };
+  const INITIAL_VIEW = { center: [-98.57, 39.82], zoom: 4 };
 
   // ---------- small helpers ----------
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -464,6 +465,7 @@ require([
         <button type="button" role="tab" data-tab="svi" aria-selected="false">SVI</button>
         <button type="button" role="tab" data-tab="compare" aria-selected="false">Compare</button>
       </div>
+      <button type="button" id="dashReset" class="dash-close dash-reset" aria-label="Reset dashboard" title="Reset dashboard">&#8635;</button>
       <button type="button" id="dashClose" class="dash-close" aria-label="Close dashboard">&times;</button>
     </div>
     <div class="dash-body">
@@ -878,6 +880,56 @@ require([
     applySviFilterSoon();
   }
 
+  // Restore the dashboard to its pristine state:
+  //  - state fields back to their initial values (data arrays are left alone)
+  //  - DOM controls synced to match
+  //  - map renderer/filter/visibility re-applied
+  //  - active tab re-rendered, map recentered
+  function resetDash() {
+    // 1. Restore user-driven state (explicit; data arrays are intentionally kept).
+    dash.tab     = "lgbtq";
+    dash.state   = null;
+    dash.clicked = null;
+    dash.metric  = LGBTQ_METRICS[0];
+    dash.theme   = "RPL_THEMES";
+    dash.minSvi  = 0;
+    dash.cmpX    = LGBTQ_METRICS[0];
+    dash.cmpY    = "RPL_THEMES";
+    dash.metro   = null;
+
+    // 2. Sync the DOM controls that mirror state.
+    const metricSel = $("dashLgbtqMetric");
+    if (metricSel) metricSel.value = dash.metric.id;
+
+    const themeSel = $("dashSviTheme");
+    if (themeSel) themeSel.value = dash.theme;
+
+    const minRange = $("dashSviMin");
+    if (minRange) {
+      minRange.value = dash.minSvi;
+      $("dashSviMinVal").textContent = dash.minSvi.toFixed(2);
+    }
+
+    const cmpXSel = $("dashCmpX");
+    if (cmpXSel) cmpXSel.value = dash.cmpX.id;
+
+    const cmpYSel = $("dashCmpY");
+    if (cmpYSel) cmpYSel.value = dash.cmpY;
+
+    // 3. Re-apply map side effects driven by dashboard state.
+    if (dash.lgbtq.length) applyLgbtqRenderer();
+    applySviFilter();
+
+    // 4. Restore layer visibility to defaults for non-tab-driven children,
+    //    then re-render the active tab (which also calls syncMap()).
+    lgbtqGroup.layers.forEach((l) => { l.visible = true; });
+    sviGroup.layers.forEach((g) => { g.visible = false; });
+    setTab(dash.tab, { sync: true });
+
+    // 5. Recenter the map.
+    view.goTo(INITIAL_VIEW, { duration: 600 });
+  }
+
   // ---------- open / close ----------
   const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
   function setPadding(open) {
@@ -905,6 +957,7 @@ require([
   // ---------- events ----------
   dashBtn.addEventListener("click", () => (panel.classList.contains("open") ? closeDash() : openDash()));
   $("dashClose").addEventListener("click", closeDash);
+  $("dashReset").addEventListener("click", resetDash);
 
   panel.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-tab]");

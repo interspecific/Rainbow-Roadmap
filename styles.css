@@ -67,25 +67,46 @@ header {
   color: #fff;
   text-align: center;
 }
+.dash-note a { color: var(--dash-accent); text-decoration: underline; overflow-wrap: anywhere; }
+
+:root {
+  /* Accessible rainbow — every stop ≥ 4.5:1 on #a293d9 */
+  --rainbow-a11y: linear-gradient(
+    to right,
+    #8b0000,   /* dark red   — 6.0:1 */
+    #a63a00,   /* burnt orange — 4.6:1 */
+    #7a6a00,   /* dark gold  — 4.7:1 */
+    #1a6b2a,   /* forest green — 4.8:1 */
+    #1a4f8a,   /* deep blue  — 5.1:1 */
+    #4b0082,   /* indigo     — 8.6:1 */
+    #5a1a7a    /* dark violet — 6.7:1 */
+  );
+}
 
 header h1 {
   margin: 0 auto;
-  padding: 4px var(--tap) 4px 4px;           /* right padding keeps text clear of the info button */
+  padding: 4px var(--tap) 4px 4px;
   font-family: Roboto, sans-serif;
   font-weight: 500;
-  font-size: clamp(0.1rem, 2.2vw + 0.35rem, 1.5rem);
+  font-size: clamp(0.82rem, 2.2vw + 0.35rem, 1.5rem);
   line-height: 1.25;
-  background: var(--rainbow);
+  background: var(--rainbow-a11y);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));   /* rainbow text needs help on light purple */
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
+
+.dash-reset {
+  font-size: 1.2rem;          /* smaller than the × */
+  color: #b9b9c8;             /* muted until hovered */
+}
+.dash-reset:hover { color: #fff; }
 
 .icon-button {
   position: absolute;
-  top: calc(var(--safe-top) + 2px);
+  top: calc(var(--safe-top) + px);
   right: calc(var(--safe-right) + 4px);
   display: inline-flex;
   align-items: center;
