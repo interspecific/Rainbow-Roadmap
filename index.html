@@ -24,21 +24,23 @@
   <div id="splashScreen">
     <div id="splashContent">
       <h1>Rainbow Roadmap</h1>
-      <h2>A Map and Dashboard of LGBTQ+ & Social Vulnerability Data in the US</h2>
+      <h2>A Map and Dashboard of LGBTQIA+ & Social Vulnerability Data in the US</h2>
 
       <ul>
-        <p></p>
         <li>
-          <small><strong>Dashboard:</strong> See dataset information, summary statistics, tables and charts for the active layer and any feature you click.</small>
+          <small><strong>Dashboard:</strong> Summary stats, tables, and charts for the active layer and any feature you click.</small>
         </li>
         <li>
-          <small><strong>View Map Layers:</strong> Click the <em>"Map Layers"</em> button in the top-right corner of the map.</small> 
+          <small><strong>Map Layers:</strong> Click <em>"Map Layers"</em> (top-right of the map) to show or hide layers.</small>
         </li>
         <li>
-          <small><strong>Explore Map</strong> Select features on the map to open a pop-up with detailed data from that layer.</small>
+          <small><strong>Explore:</strong> Click any feature on the map for its detailed data.</small>
         </li>
         <li>
-          <small><strong>Data Sources:</strong> Open the "Data Sources" section in the menu for links to the datasets used in this project.</small>
+          <small><strong>Sources:</strong>
+            <a href="https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824" target="_blank" rel="noopener">U.S. Census Household Pulse Survey</a> (Week 34, 2021) &middot;
+            <a href="https://www.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8" target="_blank" rel="noopener">CDC/ATSDR Social Vulnerability Index 2022</a>
+          </small>
         </li>
       </ul>
 
@@ -47,7 +49,7 @@
       </div>
 
       <button id="startButton">Enter</button>
-      <button id="toggleGifButton">How It Works</button>        
+      <button id="toggleGifButton">How It Works</button>
       <button id="disclaimerButton">Disclaimer</button>
     </div>
   </div>
@@ -92,9 +94,10 @@
     </div>
   </div>
 
-  <header>
+<header>
+  <div class="header-row">
     <h1>Rainbow Roadmap</h1>
-    <button id="showSplashButton" class="icon-button" title="Show Splash Screen">
+    <button id="showSplashButton" class="icon-button" title="Show Splash Screen" aria-label="Show splash screen">
       <i class="fas fa-info-circle"></i>
     </button>
 

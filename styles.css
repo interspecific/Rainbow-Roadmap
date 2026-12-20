@@ -78,7 +78,14 @@ header {
   text-align: center;
 }
 
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 header h1 {
+  flex: 1 1 auto;
   margin: 0 auto;
   padding: 4px var(--tap) 4px 4px;           /* right padding keeps text clear of the info button */
   font-family: Roboto, sans-serif;
@@ -93,8 +100,8 @@ header h1 {
 }
 
 .icon-button {
-  position: absolute;
-  top: calc(var(--safe-top) + 2px);
+  position: static;
+  top: calc(var(--safe-top) + 4px + 1.25em + 8px); 
   right: calc(var(--safe-right) + 4px);
   display: inline-flex;
   align-items: center;
@@ -140,7 +147,16 @@ header h1 {
 .accordion-container {
   display: flex;
   justify-content: center;
-  padding: 4px 0 2px;
+  /* Right padding reserves a lane for the .icon-button (top-right corner).
+     tap = 44px button width; safe-right + 8px matches the button's own right offset
+     with a little breathing room. */
+  padding: 4px calc(var(--tap) + var(--safe-right) + 8px) 2px 0;
+}
+
+@media (min-width: 768px) {
+  .accordion-container {
+    padding: 4px calc(var(--tap) + var(--safe-right) + 8px) 2px calc(var(--tap) + var(--safe-left) + 8px);
+  }
 }
 
 .accordion-container > .accordion {
@@ -418,7 +434,7 @@ main {
   right: calc(var(--safe-right) + 10px);
   bottom: calc(var(--safe-bottom) + 28px);      /* clears the Esri attribution strip */
   z-index: 10;
-  width: min(300px, calc(100vw - 90px));
+  width: min(180px, calc(100vw - 90px));
 }
 
 .esri-search { width: 100%; background-color: #fff; }
@@ -550,13 +566,12 @@ main {
   .esri-popup__header-title { font-size: 1.2rem; }
 }
 
-/* =====================================================================
-   Tablet / desktop (>= 768px)
-   ===================================================================== */
 @media (min-width: 768px) {
-  header { padding-bottom: 8px; }
-  .icon-button { top: calc(var(--safe-top) + 6px); right: calc(var(--safe-right) + 12px); font-size: 1.5rem; }
   #searchDiv { bottom: calc(var(--safe-bottom) + 40px); width: 300px; }
+}
+
+@media (min-width: 768px) {
+  .icon-button { font-size: 1.5rem; }
 }
 
 /* =====================================================================
