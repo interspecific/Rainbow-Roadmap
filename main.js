@@ -28,6 +28,7 @@ require([
   const $ = (id) => document.getElementById(id);
   const on = (id, evt, fn) => { const el = $(id); if (el) el.addEventListener(evt, fn); };
   const setDisplay = (id, value) => { const el = $(id); if (el) el.style.display = value; };
+  const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
  
   // Splash screen
   on("startButton", "click", () => {
@@ -156,40 +157,37 @@ require([
   };
 
   // ---- Data source metadata ----
-// Kept in one place so the notes, the "About this data" blocks, and any future
-// UI (tooltips, print footer) all read from the same text.
-const DATA_SOURCES = {
-  lgbtq: {
-    name: "Gender Identity and Sexual Orientation (ArcGIS Living Atlas)",
-    program: "U.S. Census Bureau Household Pulse Survey",
-    vintage: "Week 34 (July 21 – August 2, 2021)",
-    url: "https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824",
-    summary: "Survey-based estimates of adults 18+, for states and for the 15 metro areas with the largest LGBTQIA+ populations.",
-    about: [
-      "This layer shows Household Pulse Survey data on gender identity and sexual orientation. Gender identity is the internal perception of gender — how one identifies based on alignment or non-alignment with cultural options for gender. This is a different concept than sex assigned at birth. Sexual orientation is the type of sexual attraction one has the capacity to feel for others, generally labeled based on the gender relationship between the person and the people they are attracted to. This is not the same as sexual behavior or preference.",
-      "Data values are from Week 34 (July 21 – August 2, 2021), the first week that gender identity and sexual orientation questions were part of the Household Pulse Survey. Top 15 metros are based on total population and are the same 15 metros available for all Household Pulse Data Tables.",
-      "Percent calculations exclude respondents who did not report their gender or sexual orientation from both numerator and denominator, consistent with the source methodology. As a result, percent shares may differ from those computed with a different denominator.",
-      "Metro boundaries were built from 2019 TIGER county boundaries, merged and dissolved per the Metropolitan and Micropolitan Statistical Area Reference Files. Field aliases and long descriptions were prepared by the layer author; \"none of these\" and \"something else\" were generally modified to \"not listed.\"",
-      "Note: the Census methodology pages for this survey are no longer available online. The Household Pulse Survey was among the programs affected by the removal of SOGI measures (per a UCLA report)."
-    ]
-  },
-  svi: {
-    name: "CDC/ATSDR Social Vulnerability Index 2022",
-    program: "CDC/ATSDR",
-    vintage: "2022 (ACS 2018–2022)",
-    url: "https://www.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8",
-    summary: "CDC/ATSDR SVI 2022. Percentile ranks run 0–1; higher means more socially vulnerable. State values average county scores weighted by population.",
-    about: [
-      "The CDC/ATSDR Social Vulnerability Index uses 16 U.S. Census Bureau American Community Survey (ACS) variables to determine the social vulnerability of every census tract. Tract-level SVI scores are rolled up to counties, and the dashboard rolls county scores up to states using population weights.",
-      "Percentile ranks run 0–1. Higher values indicate greater social vulnerability. A rank of 0.75 means the area is at or above the 75th percentile — more vulnerable than 75% of areas.",
-      "SVI is organized into four themes: (1) socioeconomic status, (2) household characteristics, (3) racial and ethnic minority status, and (4) housing type and transportation. An overall score combines all four.",
-      "State values shown here are not published by CDC/ATSDR — they are computed by this dashboard as population-weighted means of county scores."
-    ]
-  }
-};
+  const DATA_SOURCES = {
+    lgbtq: {
+      name: "Gender Identity and Sexual Orientation (ArcGIS Living Atlas)",
+      program: "U.S. Census Bureau Household Pulse Survey",
+      vintage: "Week 34 (July 21 – August 2, 2021)",
+      url: "https://www.arcgis.com/home/item.html?id=802c2ff7625b4d5ca5273aa406f11824",
+      summary: "Survey-based estimates of adults 18+, for states and for the 15 metro areas with the largest LGBTQIA+ populations.",
+      about: [
+        "This layer shows Household Pulse Survey data on gender identity and sexual orientation. Gender identity is the internal perception of gender — how one identifies based on alignment or non-alignment with cultural options for gender. This is a different concept than sex assigned at birth. Sexual orientation is the type of sexual attraction one has the capacity to feel for others, generally labeled based on the gender relationship between the person and the people they are attracted to. This is not the same as sexual behavior or preference.",
+        "Data values are from Week 34 (July 21 – August 2, 2021), the first week that gender identity and sexual orientation questions were part of the Household Pulse Survey. Top 15 metros are based on total population and are the same 15 metros available for all Household Pulse Data Tables.",
+        "Percent calculations exclude respondents who did not report their gender or sexual orientation from both numerator and denominator, consistent with the source methodology. As a result, percent shares may differ from those computed with a different denominator.",
+        "Metro boundaries were built from 2019 TIGER county boundaries, merged and dissolved per the Metropolitan and Micropolitan Statistical Area Reference Files. Field aliases and long descriptions were prepared by the layer author; \"none of these\" and \"something else\" were generally modified to \"not listed.\"",
+        "Note: the Census methodology pages for this survey are no longer available online. The Household Pulse Survey was among the programs affected by the removal of SOGI measures (per a UCLA report)."
+      ]
+    },
+    svi: {
+      name: "CDC/ATSDR Social Vulnerability Index 2022",
+      program: "CDC/ATSDR",
+      vintage: "2022 (ACS 2018–2022)",
+      url: "https://www.arcgis.com/home/item.html?id=c514eddc6d584e85bc2f90be25305fc8",
+      summary: "CDC/ATSDR SVI 2022. Percentile ranks run 0–1; higher means more socially vulnerable. State values average county scores weighted by population.",
+      about: [
+        "The CDC/ATSDR Social Vulnerability Index uses 16 U.S. Census Bureau American Community Survey (ACS) variables to determine the social vulnerability of every census tract. Tract-level SVI scores are rolled up to counties, and the dashboard rolls county scores up to states using population weights.",
+        "Percentile ranks run 0–1. Higher values indicate greater social vulnerability. A rank of 0.75 means the area is at or above the 75th percentile — more vulnerable than 75% of areas.",
+        "SVI is organized into four themes: (1) socioeconomic status, (2) household characteristics, (3) racial and ethnic minority status, and (4) housing type and transportation. An overall score combines all four.",
+        "State values shown here are not published by CDC/ATSDR — they are computed by this dashboard as population-weighted means of county scores."
+      ]
+    }
+  };
  
   // ======================= LGBTQIA+ definitions =======================
-  // LGBTQ fields (percent fields are already 0-100 values, e.g. national figure ~13.1)
   const lgbtqFields = [
     ["Total", "Total population (18+)", 0],
     ["Count_LGBTQAI", "LGBTQIA+ adults", 0],
@@ -206,8 +204,6 @@ const DATA_SOURCES = {
   const LGBTQ_URL = "https://services1.arcgis.com/4yjifSiIG17X0gW4/ArcGIS/rest/services/Gender_Identity_and_Sexual_Orientation/FeatureServer/";
  
   // ======================= SVI definitions =======================
-  // CDC/ATSDR SVI 2022. Layer 1 = counties, layer 2 = census tracts. Ranks are 0-1 percentiles
-  // (higher = more vulnerable); missing data is stored as negative values, so we filter those out.
   const SVI_URL = "https://services3.arcgis.com/ZvidGQkLaDJxRSJ2/ArcGIS/rest/services/CDC_ATSDR_Social_Vulnerability_Index_2022_USA/FeatureServer/";
  
   const SVI_VIEWS = [
@@ -278,7 +274,7 @@ const DATA_SOURCES = {
     const shared = {
       renderer: choropleth(field, `${title} (percentile rank)`, [0, 0.25, 0.5, 0.75, 1], "blue"),
       where: `${field} >= 0`,
-      visible: true      // child visibility follows the group (see "inherited" below)
+      visible: true
     };
     return new GroupLayer({
       title,
@@ -294,22 +290,15 @@ const DATA_SOURCES = {
   }
  
   // ======================= Layers =======================
-  // Order matters: later entries draw on top and appear first in the layer list.
-  // Primary (LGBTQ) is last so it sits on top; secondary (SVI) is just below it.
- 
-  // ---- Secondary focus: SVI explorer (pick one view at a time; off until the user turns one on) ----
-  const START_WITH_SVI = false;   // set true to open with Overall SVI switched on
+  const START_WITH_SVI = false;
  
   const sviGroup = new GroupLayer({
     title: "Social Vulnerability (SVI) Explorer",
-    visibilityMode: "exclusive",  // radio-button behavior: only one SVI view at a time
-    layers: SVI_VIEWS.map(sviView).reverse()  // reversed so "Overall SVI" is first in the list
+    visibilityMode: "exclusive",
+    layers: SVI_VIEWS.map(sviView).reverse()
   });
   if (START_WITH_SVI) sviGroup.layers.find((g) => g.title === "Overall SVI").visible = true;
  
-  // ---- Primary focus: LGBTQIA+ explorer (on by default) ----
-  // Layer 1 = states. Percent values are 0-100 (national figure ~13.1), so the ramp is centered there.
-  // Kept in a variable so the dashboard can recolor and query it.
   const lgbtqPctLayer = makeLayer({
     title: "LGBTQIA+ Adults - Percent by State",
     url: LGBTQ_URL + "1",
@@ -324,7 +313,6 @@ const DATA_SOURCES = {
     visible: true,
     layers: [
       lgbtqPctLayer,
-      // Proportional bubbles at each state's centroid, sized by number of LGBTQIA+ adults
       makeLayer({
         title: "LGBTQIA+ Adults - Count by State",
         url: LGBTQ_URL + "1",
@@ -351,7 +339,6 @@ const DATA_SOURCES = {
         visible: true,
         opacity: 1
       }),
-      // Layer 2 = top 15 metros
       makeLayer({
         title: "Top 15 Metros - LGBTQIA+ Adult Populations",
         url: LGBTQ_URL + "2",
@@ -379,50 +366,60 @@ const DATA_SOURCES = {
     view,
     container: layerListDiv,
     listItemCreatedFunction: ({ item }) => {
-      // Legends on real layers; the two explorer groups start expanded
       if (item.layer.type !== "group") item.panel = { content: "legend", open: false };
       if (item.layer === lgbtqGroup || item.layer === sviGroup) item.open = true;
     }
   });
   view.ui.add(layerListDiv, "top-right");
  
+  // Map Layers button: icon-only on phones, labeled on >=768px.
   const toggleBtn = document.createElement("button");
-  toggleBtn.textContent = "Map Layers";
-  Object.assign(toggleBtn.style, {
-    padding: "10px", backgroundColor: "#6c4aad", color: "white",
-    border: "none", cursor: "pointer", borderRadius: "4px", margin: "5px"
-  });
+  toggleBtn.type = "button";
+  toggleBtn.className = "map-layers-toggle";
+  toggleBtn.setAttribute("aria-label", "Toggle layer list");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.title = "Map Layers";
+ 
+  function paintLayersBtn() {
+    if (isDesktop()) {
+      toggleBtn.classList.add("map-layers-toggle--labeled");
+      const hidden = layerListDiv.style.display === "none";
+      toggleBtn.textContent = hidden ? "Map Layers" : "Hide List";
+    } else {
+      toggleBtn.classList.remove("map-layers-toggle--labeled");
+      toggleBtn.innerHTML = '<i class="fas fa-layer-group"></i>';
+    }
+  }
+  paintLayersBtn();
+ 
   toggleBtn.addEventListener("click", () => {
     const hidden = layerListDiv.style.display === "none";
     layerListDiv.style.display = hidden ? "block" : "none";
-    toggleBtn.textContent = hidden ? "Hide List" : "Map Layers";
+    toggleBtn.setAttribute("aria-expanded", String(hidden));
+    paintLayersBtn();
   });
   view.ui.add(toggleBtn, "top-right");
+  window.addEventListener("resize", paintLayersBtn);
  
   // ======================= Legend =======================
-  // Shows only layers that are currently visible and in scale range, so it
-  // updates as users switch SVI views or zoom between county and tract detail.
   const legend = new Legend({ view, style: "classic" });
  
   const legendExpand = new Expand({
     view,
     content: legend,
-    mode: "floating",       // stops Esri turning it into a full-width drawer on narrow screens
+    mode: "floating",
     expandIcon: "legend",
     expandTooltip: "Legend",
-    expanded: window.innerWidth > 768   // open on desktop, collapsed on phones/tablets
+    expanded: window.innerWidth > 768
   });
   view.ui.add(legendExpand, "bottom-left");
  
   // =====================================================================
   // ======================= DASHBOARD ===================================
   // =====================================================================
-  // Self-contained: builds its own panel and draws its own charts (no extra HTML or chart library).
-  // Three tabs: LGBTQIA+ (state level), SVI (county level, rolled up to states), Compare (both).
-  // Everything is linked: pick a state in a list, a chart, or on the map and every tab follows.
  
   const mainEl = document.querySelector("main") || $("viewDiv").parentElement;
-  const DASH_OPEN_AT_START = true;     // set false to start with the dashboard closed
+  const DASH_OPEN_AT_START = true;
   const lgbtqMetroLayer = lgbtqGroup.layers.find((l) => /^Top 15 Metros/.test(l.title));
   const lgbtqBubbleLayer = lgbtqGroup.layers.find((l) => /Count by State/.test(l.title));
  
@@ -434,9 +431,6 @@ const DATA_SOURCES = {
     RPL_THEME3: "Racial & ethnic minority status",
     RPL_THEME4: "Housing type & transportation"
   };
-  // Every measure in the source dataset (Gender Identity and Sexual Orientation, layer 1).
-  //  pct = the dataset's own percent field (null when it has none; then count / total adults is used)
-  //  num = the count field(s) that make up the measure
   const LGBTQ_METRICS = [
     { id: "lgbtqai",    group: "Overall",             label: "LGBTQIA+ adults",                              pct: "Pct_LGBTQAI",      num: ["Count_LGBTQAI"] },
     { id: "lgbt",       group: "Overall",             label: "LGBT adults (lesbian, gay, bisexual or transgender)", pct: "Pct_LGBTQ_Y", num: ["LGBTQ_Y"] },
@@ -458,7 +452,6 @@ const DATA_SOURCES = {
     { id: "birth_m",    group: "Sex assigned at birth", label: "adults assigned male at birth",              pct: null,               num: ["SexAsgndAtBirth_M"] },
     { id: "birth_f",    group: "Sex assigned at birth", label: "adults assigned female at birth",            pct: null,               num: ["SexAsgndAtBirth_F"] }
   ];
-  // Groups whose parts add up to (about) all adults get a stacked composition bar in the cards
   const COMPOSITION = {
     "Overall":               ["non_lgbt", "lgbt", "lgbtq_oth", "lgbtq_dnr"],
     "Gender identity":       ["cis_m", "cis_f", "trans", "gender_not", "gender_dnr"],
@@ -469,13 +462,11 @@ const DATA_SOURCES = {
  
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const sumNum = (row, m) => m.num.reduce((s, f) => s + (Number(row[f]) || 0), 0);
-  // value of a measure for one row: "pct" = percent of adults, "count" = number of adults
   const mval = (row, m, mode) => mode === "count" ? sumNum(row, m)
     : m.pct ? Number(row[m.pct])
     : (Number(row.Total) > 0 ? (sumNum(row, m) / Number(row.Total)) * 100 : NaN);
   const mlabel = (m, mode) => (mode === "count" ? `Number of ${m.label}` : `% ${m.label}`);
   const fmtVal = (mode, v) => (mode === "pct" ? `${num(v, 1)}%` : num(v));
-  // How the map reads a measure: a real field when one exists, otherwise an Arcade expression
   const accessor = (m, mode, title) => {
     const sum = m.num.map((f) => `$feature.${f}`).join(" + ");
     if (mode === "count") return m.num.length === 1 ? { field: m.num[0] } : { valueExpression: sum, valueExpressionTitle: title };
@@ -485,17 +476,17 @@ const DATA_SOURCES = {
  
   const dash = {
     tab: "lgbtq",
-    state: null,          // selected state name (shared by every tab)
-    clicked: null,        // attributes of a clicked SVI county/tract
+    state: null,
+    clicked: null,
     metric: LGBTQ_METRICS[0],
-    measure: "pct",      // "pct" or "count"
+    measure: "pct",
     theme: "RPL_THEMES",
     minSvi: 0,
     cmpX: LGBTQ_METRICS[0],
     cmpY: "RPL_THEMES",
     nameField: "NAME",
     lgbtq: [], lgbtqNat: null,
-    metro: null,                       // selected metro name
+    metro: null,
     metros: [], metrosReady: false, metroName: "Name",
     counties: [], states: {}, sviNat: null,
     loaded: null
@@ -572,8 +563,6 @@ const DATA_SOURCES = {
   </div>
 </details>
 
-
- 
 <p class="dash-note">
   ${esc(DATA_SOURCES.lgbtq.summary)}
   <strong>Vintage:</strong> ${esc(DATA_SOURCES.lgbtq.vintage)}.
@@ -623,15 +612,22 @@ const DATA_SOURCES = {
       </section>
     </div>`;
   mainEl.appendChild(panel);
-
-
  
+  // Dashboard button: mounted only on >=768px (hidden on phones).
   const dashBtn = document.createElement("button");
   dashBtn.type = "button";
   dashBtn.className = "dash-toggle";
   dashBtn.setAttribute("aria-expanded", "false");
   dashBtn.innerHTML = '<i class="fas fa-chart-bar"></i><span>Dashboard</span>';
-  view.ui.add(dashBtn, { position: "top-right", index: 0 });   // right side, above Map Layers
+
+  function mountDashBtn() {
+    const mounted = dashBtn.parentElement != null;
+    const want = isDesktop();
+    if (want && !mounted) view.ui.add(dashBtn, { position: "top-right", index: 0 });
+    if (!want && mounted) view.ui.remove(dashBtn);
+  }
+  mountDashBtn();
+  window.addEventListener("resize", mountDashBtn);
  
   // ---------- chart builders ----------
   function barList(el, rows, selected, color, attr = "state") {
@@ -642,7 +638,7 @@ const DATA_SOURCES = {
         <span class="dash-row-track"><span class="dash-row-fill ${color}" style="width:${Math.max(2, (r.value / max) * 100)}%"></span></span>
         <span class="dash-row-val">${esc(r.text)}</span>
       </button>`).join("");
-    const sel = el.querySelector(".selected");     // keep the selected row visible inside the list
+    const sel = el.querySelector(".selected");
     if (sel && (sel.offsetTop < el.scrollTop || sel.offsetTop + sel.offsetHeight > el.scrollTop + el.clientHeight)) {
       el.scrollTop = sel.offsetTop - el.clientHeight / 2 + sel.offsetHeight / 2;
     }
@@ -696,7 +692,6 @@ const DATA_SOURCES = {
   function ensureData() {
     if (dash.loaded) return dash.loaded;
     dash.loaded = (async () => {
-      // LGBTQ states
       await lgbtqPctLayer.load();
       dash.nameField = ["NAME", "STATE_NAME", "State"].find((n) => lgbtqPctLayer.fields.some((f) => f.name === n)) || "NAME";
       const lr = await lgbtqPctLayer.queryFeatures({
@@ -708,7 +703,6 @@ const DATA_SOURCES = {
         dash.lgbtqNat[k] = dash.lgbtq.reduce((s, r) => s + (Number(r[k]) || 0), 0);
       });
  
-      // Top 15 metros (a failure here shouldn't break the rest of the dashboard)
       try {
         await lgbtqMetroLayer.load();
         dash.metroName = ["Name", "NAME"].find((n) => lgbtqMetroLayer.fields.some((f) => f.name === n)) || "Name";
@@ -722,7 +716,6 @@ const DATA_SOURCES = {
       }
       dash.metrosReady = true;
  
-      // SVI counties (data only; not added to the map), paged
       const svi = new FeatureLayer({ url: SVI_URL + "1" });
       await svi.load();
       const fields = ["STATE", "COUNTY", "E_TOTPOP", ...SVI_FIELDS];
@@ -739,7 +732,6 @@ const DATA_SOURCES = {
       }
       dash.counties = rows;
  
-      // roll counties up to states (population-weighted means)
       const agg = {};
       const nat = { pop: 0 };
       SVI_FIELDS.forEach((f) => { nat[f] = 0; });
@@ -776,7 +768,6 @@ const DATA_SOURCES = {
     const stops = [0, 0.25, 0.5, 0.75, 1].map((p) => quantile(vals, p));
     for (let i = 1; i < stops.length; i++) if (stops[i] <= stops[i - 1]) stops[i] = stops[i - 1] + 1e-6;
  
-    // fill = the chosen measure
     const label = mlabel(m, mode);
     lgbtqPctLayer.renderer = {
       type: "simple",
@@ -788,7 +779,6 @@ const DATA_SOURCES = {
     };
     lgbtqPctLayer.title = `${label} by State`;
  
-    // bubbles = number of adults in the chosen measure
     const counts = dash.lgbtq.map((r) => sumNum(r, m)).sort((a, b) => a - b);
     const countLabel = mlabel(m, "count");
     lgbtqBubbleLayer.renderer = {
@@ -814,18 +804,18 @@ const DATA_SOURCES = {
   let filterTimer;
   const applySviFilterSoon = () => { clearTimeout(filterTimer); filterTimer = setTimeout(applySviFilter, 200); };
  
-function syncMap() {
-  if (dash.tab === "svi") {
-    const title = SVI_VIEWS.find((v) => v.field === dash.theme).title;
-    lgbtqGroup.visible = false;
-    sviGroup.visible = true;
-    sviGroup.layers.forEach((g) => { g.visible = g.title === title; });
-  } else {
-    lgbtqGroup.visible = true;
-    sviGroup.visible = false;                              // <-- group itself off
-    sviGroup.layers.forEach((g) => { g.visible = false; }); // <-- children off too
+  function syncMap() {
+    if (dash.tab === "svi") {
+      const title = SVI_VIEWS.find((v) => v.field === dash.theme).title;
+      lgbtqGroup.visible = false;
+      sviGroup.visible = true;
+      sviGroup.layers.forEach((g) => { g.visible = g.title === title; });
+    } else {
+      lgbtqGroup.visible = true;
+      sviGroup.visible = false;
+      sviGroup.layers.forEach((g) => { g.visible = false; });
+    }
   }
-}
  
   // ---------- renderers ----------
   function renderLgbtq() {
@@ -855,7 +845,6 @@ function syncMap() {
     renderMetros();
   }
  
-  // Stacked bar showing how a group's parts split the adult population
   function compositionBar(r, group) {
     const ids = COMPOSITION[group];
     if (!ids) return "";
@@ -870,7 +859,6 @@ function syncMap() {
       parts.map((p) => `<span><i class="seg-${p.i}"></i>${esc(cap(p.m.label))} ${num(p.v, 1)}%</span>`).join("") + "</div>";
   }
  
-  // Card for a state or metro: every measure in the dataset, grouped, each compared with the U.S. share
   function lgbtqCard(title, r, sub = "", extraRows = "") {
     const nat = dash.lgbtqNat;
     const row = (m) => {
@@ -888,7 +876,6 @@ function syncMap() {
       `<div class="dash-cmp"><span>Adults (18+)</span><strong>${num(r.Total)}</strong></div></div>`;
   }
  
-  // "New York-Newark-Jersey City, NY-NJ-PA" -> "New York, NY"
   const shortMetro = (name) => {
     const [cities, states] = String(name).replace(/\s*Metro(politan)?( Statistical)? Area$/i, "").split(",");
     const city = cities.split("-")[0].trim();
@@ -1044,7 +1031,6 @@ function syncMap() {
   }
  
   // ---------- open / close ----------
-  const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
   function setPadding(open) {
     view.padding = !open ? { top: 0, right: 0, bottom: 0, left: 0 }
       : isDesktop() ? { top: 0, right: 380, bottom: 0, left: 0 }
@@ -1067,13 +1053,7 @@ function syncMap() {
   }
   window.addEventListener("resize", () => { if (panel.classList.contains("open")) setPadding(true); });
  
-  // Restore the dashboard to its pristine state:
-  //  - state fields back to their initial values (data arrays are left alone)
-  //  - DOM controls synced to match
-  //  - map renderer/filter/visibility re-applied
-  //  - active tab re-rendered, map recentered
   function resetDash() {
-    // 1. Restore user-driven state (explicit; data arrays are intentionally kept).
     dash.tab     = "lgbtq";
     dash.state   = null;
     dash.clicked = null;
@@ -1085,7 +1065,6 @@ function syncMap() {
     dash.cmpY    = "RPL_THEMES";
     dash.metro   = null;
  
-    // 2. Sync the DOM controls that mirror state.
     const metricSel = $("dashLgbtqMetric");
     if (metricSel) metricSel.value = dash.metric.id;
  
@@ -1107,17 +1086,13 @@ function syncMap() {
     const cmpYSel = $("dashCmpY");
     if (cmpYSel) cmpYSel.value = dash.cmpY;
  
-    // 3. Re-apply map side effects driven by dashboard state.
     if (dash.lgbtq.length) applyLgbtqRenderer();
     applySviFilter();
  
-    // 4. Restore layer visibility to defaults for non-tab-driven children,
-    //    then re-render the active tab (which also calls syncMap()).
     lgbtqGroup.layers.forEach((l) => { l.visible = true; });
     sviGroup.layers.forEach((g) => { g.visible = false; });
     setTab(dash.tab, { sync: true });
  
-    // 5. Recenter the map.
     view.goTo(INITIAL_VIEW, { duration: 600 });
   }
  
@@ -1158,7 +1133,6 @@ function syncMap() {
   $("dashCmpX").addEventListener("change", (e) => { dash.cmpX = LGBTQ_METRICS.find((m) => m.id === e.target.value); renderCompare(); });
   $("dashCmpY").addEventListener("change", (e) => { dash.cmpY = e.target.value; renderCompare(); });
  
-  // Clicking the map feeds the dashboard
   view.on("click", async (event) => {
     const hit = await view.hitTest(event);
     const g = hit.results.map((r) => r.graphic)
@@ -1167,16 +1141,16 @@ function syncMap() {
     const a = g.attributes, url = g.layer.url || "";
     let name = null;
  
-    if ("RPL_THEMES" in a) {                                   // SVI county or tract
+    if ("RPL_THEMES" in a) {
       dash.clicked = { ...a };
       name = String(a.STATE || "").trim();
       if (name) selectState(name, { keepClicked: true });
       if (panel.classList.contains("open") && dash.tab !== "compare") setTab("svi", { sync: false });
-    } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/1$/.test(url)) {   // LGBTQ state
+    } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/1$/.test(url)) {
       name = String(a[dash.nameField] || a.NAME || a.STATE_NAME || "").trim();
       if (name) selectState(name);
       if (panel.classList.contains("open") && dash.tab !== "compare") setTab("lgbtq", { sync: false });
-    } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/2$/.test(url)) {   // top-15 metro
+    } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/2$/.test(url)) {
       name = String(a[dash.metroName] || a.Name || a.NAME || "").trim();
       if (name) selectMetro(name);
       if (panel.classList.contains("open") && dash.tab !== "compare") setTab("lgbtq", { sync: false });
@@ -1184,8 +1158,6 @@ function syncMap() {
     if (name && !panel.classList.contains("open") && isDesktop()) openDash();
   });
  
-  // Show the dashboard when the page loads
   if (DASH_OPEN_AT_START) openDash();
  
 });
- 

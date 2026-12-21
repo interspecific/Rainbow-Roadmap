@@ -47,6 +47,30 @@ html, body {
   overflow: hidden;
 }
 
+/* Map Layers toggle: icon-only on phones, labeled on >=768px */
+.map-layers-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 5px;
+  padding: 0;
+  background-color: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.map-layers-toggle:hover { background-color: var(--purple-700); }
+
+.map-layers-toggle--labeled {
+  width: auto;
+  padding: 0 14px;
+  font-size: 0.95rem;
+}
+
 /* Header on top, map fills everything else. dvh = the *visible* height on mobile browsers. */
 body {
   display: flex;
@@ -90,7 +114,7 @@ header h1 {
   padding: 4px var(--tap) 4px 4px;           /* right padding keeps text clear of the info button */
   font-family: Roboto, sans-serif;
   font-weight: 500;
-  font-size: clamp(0.82rem, 2.2vw + 0.35rem, 1.5rem);
+  font-size: clamp(1rem, 2.2vw + 0.35rem, 1.5rem);
   line-height: 1.25;
   background: var(--rainbow-a11y);
   -webkit-background-clip: text;
@@ -434,7 +458,7 @@ main {
   right: calc(var(--safe-right) + 10px);
   bottom: calc(var(--safe-bottom) + 28px);      /* clears the Esri attribution strip */
   z-index: 10;
-  width: min(180px, calc(100vw - 90px));
+  width: min(120px, calc(100vw - 90px));
 }
 
 .esri-search { width: 100%; background-color: #fff; }
