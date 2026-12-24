@@ -482,8 +482,6 @@ require([
     measure: "pct",
     theme: "RPL_THEMES",
     minSvi: 0,
-    cmpX: LGBTQ_METRICS[0],
-    cmpY: "RPL_THEMES",
     nameField: "NAME",
     lgbtq: [], lgbtqNat: null,
     metro: null,
@@ -501,14 +499,6 @@ require([
   const quantile = (sorted, p) => {
     const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
     return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
-  };
-  const pearson = (pts) => {
-    const n = pts.length;
-    if (n < 3) return NaN;
-    const mx = pts.reduce((s, p) => s + p.x, 0) / n, my = pts.reduce((s, p) => s + p.y, 0) / n;
-    let sxy = 0, sxx = 0, syy = 0;
-    pts.forEach((p) => { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; });
-    return sxy / Math.sqrt(sxx * syy);
   };
   const kpi = (value, label) =>
     `<div class="dash-kpi"><span class="dash-kpi-val">${esc(value)}</span><span class="dash-kpi-label">${esc(label)}</span></div>`;
@@ -530,7 +520,6 @@ require([
       <div class="dash-tabs" role="tablist">
         <button type="button" role="tab" data-tab="lgbtq" aria-selected="true">LGBTQIA+</button>
         <button type="button" role="tab" data-tab="svi" aria-selected="false">SVI</button>
-        <button type="button" role="tab" data-tab="compare" aria-selected="false">Compare</button>
       </div>
       <button type="button" id="dashReset" class="dash-close dash-reset" aria-label="Reset dashboard" title="Reset dashboard">&#8635;</button>
       <button type="button" id="dashClose" class="dash-close" aria-label="Close dashboard">&times;</button>
@@ -593,23 +582,6 @@ require([
   <a href="${esc(DATA_SOURCES.svi.url)}" target="_blank" rel="noopener">View source item</a>.
 </p>      </section>
  
-      <section class="dash-sec" data-sec="compare" hidden>
-        <div class="dash-two">
-          <label class="dash-label">X: LGBTQIA+ measure (% of adults)
-            <select id="dashCmpX" class="dash-select">${metricOptions}</select></label>
-          <label class="dash-label">Y: SVI theme
-            <select id="dashCmpY" class="dash-select">${themeOptions}</select></label>
-        </div>
-        <div id="dashCmpStats" class="dash-kpis"></div>
-        <div id="dashCmpPlot"></div>
-        <div id="dashCmpCard"></div>
-        <p class="dash-note">
-          Each dot is a state. A correlation describes a pattern across states, not a cause.
-          X is <a href="${esc(DATA_SOURCES.lgbtq.url)}" target="_blank" rel="noopener">Household Pulse Survey Week 34 (2021)</a>;
-          Y is a population-weighted rollup of <a href="${esc(DATA_SOURCES.svi.url)}" target="_blank" rel="noopener">CDC/ATSDR SVI 2022</a> county scores.
-          The two datasets come from different programs, different years, and different geographies — treat cross-dataset comparisons as descriptive only.
-        </p>
-      </section>
     </div>`;
   mainEl.appendChild(panel);
  
@@ -661,31 +633,6 @@ require([
       <text x="6" y="${H - 4}" class="dash-tick">0</text>
       <text x="${W / 2}" y="${H - 4}" class="dash-tick" text-anchor="middle">0.5</text>
       <text x="${W - 6}" y="${H - 4}" class="dash-tick" text-anchor="end">1</text></svg>`;
-  }
- 
-  function scatterSvg(pts, xLabel, yLabel, selected) {
-    const W = 320, H = 260, m = { l: 44, r: 10, t: 10, b: 40 };
-    const pad = (lo, hi) => { const d = (hi - lo) || 1; return [lo - d * 0.05, hi + d * 0.05]; };
-    const [x0, x1] = pad(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)));
-    const [y0, y1] = pad(Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y)));
-    const sx = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
-    const sy = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
-    const dx = (x1 - x0) > 50 ? 0 : (x1 - x0) > 5 ? 1 : 2;
-    let grid = "";
-    for (let i = 0; i <= 4; i++) {
-      const xv = x0 + ((x1 - x0) * i) / 4, yv = y0 + ((y1 - y0) * i) / 4;
-      grid += `<line x1="${sx(xv)}" x2="${sx(xv)}" y1="${m.t}" y2="${H - m.b}" class="dash-grid"/>
-               <line x1="${m.l}" x2="${W - m.r}" y1="${sy(yv)}" y2="${sy(yv)}" class="dash-grid"/>
-               <text x="${sx(xv)}" y="${H - m.b + 14}" class="dash-tick" text-anchor="middle">${num(xv, dx)}</text>
-               <text x="${m.l - 5}" y="${sy(yv) + 3}" class="dash-tick" text-anchor="end">${num(yv, 2)}</text>`;
-    }
-    const dots = [...pts].sort((a, b) => (a.key === selected) - (b.key === selected)).map((p) =>
-      `<circle class="dash-dot${p.key === selected ? " sel" : ""}" data-state="${esc(p.key)}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.key === selected ? 6 : 4.5}">
-         <title>${esc(p.key)}: ${num(p.x, 1)} / ${num(p.y, 2)}</title></circle>`).join("");
-    return `<svg class="dash-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yLabel)} versus ${esc(xLabel)} by state">
-      ${grid}${dots}
-      <text x="${(W + m.l) / 2}" y="${H - 6}" class="dash-axis-label" text-anchor="middle">${esc(xLabel)}</text>
-      <text transform="translate(11 ${(H - m.b) / 2}) rotate(-90)" class="dash-axis-label" text-anchor="middle">${esc(yLabel)}</text></svg>`;
   }
  
   // ---------- data loading (once, on first open) ----------
@@ -748,7 +695,7 @@ require([
     })();
     dash.loaded.catch((err) => {
       console.warn("Dashboard data failed", err);
-      ["dashLgbtqKpis", "dashSviKpis", "dashCmpStats"].forEach((id) => {
+      ["dashLgbtqKpis", "dashSviKpis"].forEach((id) => {
         $(id).innerHTML = loadingHtml("Couldn't load the data. Check your connection and reopen the dashboard.");
       });
       dash.loaded = null;
@@ -949,33 +896,7 @@ require([
       }).join("") + "</div>";
   }
  
-  function renderCompare() {
-    const sEl = $("dashCmpStats"), pEl = $("dashCmpPlot"), cEl = $("dashCmpCard");
-    if (!dash.lgbtq.length || !dash.counties.length) { sEl.innerHTML = loadingHtml(); pEl.innerHTML = ""; cEl.innerHTML = ""; return; }
-    const x = dash.cmpX, y = dash.cmpY;
-    const pts = [];
-    dash.lgbtq.forEach((r) => {
-      const a = dash.states[r.name];
-      const xv = mval(r, x, "pct");
-      if (a && Number.isFinite(xv) && Number.isFinite(a[y])) pts.push({ key: r.name, x: xv, y: a[y] });
-    });
-    if (pts.length < 3) { sEl.innerHTML = loadingHtml("Not enough matching states to compare."); pEl.innerHTML = ""; cEl.innerHTML = ""; return; }
-    const r = pearson(pts), ar = Math.abs(r);
-    const strength = ar < 0.3 ? "weak" : ar < 0.6 ? "moderate" : "strong";
-    sEl.innerHTML =
-      kpi(num(pts.length), "States compared") +
-      kpi(num(r, 2), "Correlation (r)") +
-      kpi(ar < 0.1 ? "No clear link" : `${strength} ${r > 0 ? "positive" : "negative"}`, "Pattern across states");
-    pEl.innerHTML = scatterSvg(pts, mlabel(x, "pct"), `${SVI_NAMES[y]} (0–1)`, dash.state);
-    const p = pts.find((q) => q.key === dash.state);
-    cEl.innerHTML = p
-      ? `<div class="dash-card"><h4>${esc(p.key)}</h4>
-         <div class="dash-cmp"><span>${esc(mlabel(x, "pct"))}</span><strong>${fmtVal("pct", p.x)}</strong></div>
-         <div class="dash-cmp"><span>${SVI_NAMES[y]}</span><strong>${num(p.y, 2)}</strong></div></div>`
-      : '<p class="dash-hint">Tap a dot (or a state on the map) to highlight it.</p>';
-  }
- 
-  const RENDER = { lgbtq: renderLgbtq, svi: renderSvi, compare: renderCompare };
+  const RENDER = { lgbtq: renderLgbtq, svi: renderSvi };
   const renderActive = () => RENDER[dash.tab]();
  
   // ---------- selection + navigation ----------
@@ -1061,8 +982,6 @@ require([
     dash.measure = "pct";
     dash.theme   = "RPL_THEMES";
     dash.minSvi  = 0;
-    dash.cmpX    = LGBTQ_METRICS[0];
-    dash.cmpY    = "RPL_THEMES";
     dash.metro   = null;
  
     const metricSel = $("dashLgbtqMetric");
@@ -1079,12 +998,6 @@ require([
       minRange.value = dash.minSvi;
       $("dashSviMinVal").textContent = dash.minSvi.toFixed(2);
     }
- 
-    const cmpXSel = $("dashCmpX");
-    if (cmpXSel) cmpXSel.value = dash.cmpX.id;
- 
-    const cmpYSel = $("dashCmpY");
-    if (cmpYSel) cmpYSel.value = dash.cmpY;
  
     if (dash.lgbtq.length) applyLgbtqRenderer();
     applySviFilter();
@@ -1130,8 +1043,6 @@ require([
     renderSvi();
   });
   $("dashSviMin").addEventListener("input", (e) => setMinSvi(Number(e.target.value)));
-  $("dashCmpX").addEventListener("change", (e) => { dash.cmpX = LGBTQ_METRICS.find((m) => m.id === e.target.value); renderCompare(); });
-  $("dashCmpY").addEventListener("change", (e) => { dash.cmpY = e.target.value; renderCompare(); });
  
   view.on("click", async (event) => {
     const hit = await view.hitTest(event);
@@ -1145,15 +1056,15 @@ require([
       dash.clicked = { ...a };
       name = String(a.STATE || "").trim();
       if (name) selectState(name, { keepClicked: true });
-      if (panel.classList.contains("open") && dash.tab !== "compare") setTab("svi", { sync: false });
+      if (panel.classList.contains("open")) setTab("svi", { sync: false });
     } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/1$/.test(url)) {
       name = String(a[dash.nameField] || a.NAME || a.STATE_NAME || "").trim();
       if (name) selectState(name);
-      if (panel.classList.contains("open") && dash.tab !== "compare") setTab("lgbtq", { sync: false });
+      if (panel.classList.contains("open")) setTab("lgbtq", { sync: false });
     } else if ("Pct_LGBTQAI" in a && /Gender_Identity/.test(url) && /\/2$/.test(url)) {
       name = String(a[dash.metroName] || a.Name || a.NAME || "").trim();
       if (name) selectMetro(name);
-      if (panel.classList.contains("open") && dash.tab !== "compare") setTab("lgbtq", { sync: false });
+      if (panel.classList.contains("open")) setTab("lgbtq", { sync: false });
     }
     if (name && !panel.classList.contains("open") && isDesktop()) openDash();
   });

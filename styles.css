@@ -13,6 +13,16 @@
   --indigo:      #4b0082;
   --gold:        #f0e68c;
   --rainbow:     linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);   /* bright: dark backgrounds only */
+  /* Rainbow for TEXT on DARK backgrounds (splash card #333, dashboard #1e1e1e).
+     Each stop is >= 4.5:1 on #333. */
+  --rainbow-on-dark: linear-gradient(to right,
+    #ff6b6b,   /* soft red      5.0:1 on #333 */
+    #ffa94d,   /* soft orange   6.9:1 */
+    #ffe066,   /* soft yellow   9.6:1 */
+    #69db7c,   /* soft green    8.4:1 */
+    #4dabf7,   /* soft blue     6.4:1 */
+    #b197fc,   /* soft indigo   6.6:1 */
+    #da77f2);  /* soft violet   6.1:1 */
   /* Rainbow for TEXT on light backgrounds. Each stop is >= 4.5:1 on the header purple (#a293d9). */
   --rainbow-a11y: linear-gradient(to right,
     #6f0000,   /* dark red     4.6:1 */
@@ -32,7 +42,6 @@
 
   --tap: 44px;              /* minimum touch target */
 }
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -327,7 +336,7 @@ header h1 {
   margin: 0 0 0.5rem;
   font-size: clamp(1.4rem, 6vw, 2.5rem);
   font-weight: bold;
-  background: var(--rainbow);
+  background: var(--rainbow-on-dark);   /* was var(--rainbow) */
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
